@@ -67,10 +67,10 @@
 
     .brand {
       margin: 0;
+      color: var(--accent);
       font-size: 13px;
       font-weight: 800;
       letter-spacing: 0.2em;
-      color: var(--accent);
     }
 
     .header h1 {
@@ -131,8 +131,8 @@
     .page-title span {
       color: var(--muted);
       font-size: 11px;
-      letter-spacing: 0.12em;
       font-weight: 700;
+      letter-spacing: 0.12em;
     }
 
     .card {
@@ -213,10 +213,22 @@
     }
 
     .court-text {
-      margin: 8px 0 0;
+      margin: 8px 0;
       color: var(--lime);
       font-weight: 700;
       overflow-wrap: anywhere;
+    }
+
+    .team-block + .team-block {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .team-heading {
+      margin: 0 0 8px;
+      font-size: 15px;
+      font-weight: 800;
     }
 
     .button-row {
@@ -312,9 +324,9 @@
     label {
       display: block;
       margin: 12px 0 5px;
+      color: var(--muted);
       font-size: 13px;
       font-weight: 700;
-      color: var(--muted);
     }
 
     select,
@@ -390,6 +402,7 @@
 
 <body>
 <div class="app">
+
   <header class="header">
     <p class="brand">VOLLEY NOTE</p>
     <h1>試合を、記録する。</h1>
@@ -397,20 +410,29 @@
   </header>
 
   <nav class="menu" aria-label="画面の切り替え">
-    <button type="button" data-page="match" class="active" aria-current="page">
+    <button
+      type="button"
+      data-page="match"
+      class="active"
+      aria-current="page"
+    >
       試合
     </button>
+
     <button type="button" data-page="records">
       記録
     </button>
+
     <button type="button" data-page="roster">
       選手登録
     </button>
   </nav>
 
   <main>
+
     <!-- 試合画面 -->
     <section id="page-match">
+
       <div class="page-title">
         <h2>試合</h2>
         <span>MATCH</span>
@@ -438,29 +460,59 @@
         <p class="eyebrow">ON COURT</p>
         <h3>コートにいる選手</h3>
 
-        <div id="starterArea">
-          <p class="hint">
-            このセットで最初にコートに出る6人を選んでください。
-          </p>
+        <div class="team-block">
+          <p class="team-heading">自チーム</p>
 
-          <p id="starterCount" class="hint"></p>
-          <div id="starterButtons" class="number-grid"></div>
+          <div id="homeStarterArea">
+            <p class="hint">
+              最初にコートに出る6人を選んでください。
+            </p>
 
-          <button
-            id="confirmStartersButton"
-            class="btn primary"
-            type="button"
-          >
-            選んだ6人で開始
-          </button>
+            <p id="homeStarterCount" class="hint"></p>
+            <div id="homeStarterButtons" class="number-grid"></div>
+
+            <button
+              id="confirmHomeStarters"
+              class="btn primary"
+              type="button"
+            >
+              自チームの6人を決定
+            </button>
+          </div>
+
+          <div id="homeCourtArea" hidden>
+            <p id="homeCourtText" class="court-text"></p>
+          </div>
         </div>
 
-        <div id="courtArea" hidden>
-          <p id="courtPlayersText" class="court-text"></p>
-          <p class="hint">
-            メンバーが変わったら、下の「選手交代」で記録できます。
-          </p>
+        <div class="team-block">
+          <p class="team-heading">相手チーム</p>
+
+          <div id="awayStarterArea">
+            <p class="hint">
+              最初にコートに出る6人を、1〜30番から選んでください。
+            </p>
+
+            <p id="awayStarterCount" class="hint"></p>
+            <div id="awayStarterButtons" class="number-grid"></div>
+
+            <button
+              id="confirmAwayStarters"
+              class="btn primary"
+              type="button"
+            >
+              相手チームの6人を決定
+            </button>
+          </div>
+
+          <div id="awayCourtArea" hidden>
+            <p id="awayCourtText" class="court-text"></p>
+          </div>
         </div>
+
+        <p class="hint">
+          次のセットでは、両チームの6人を選び直します。
+        </p>
       </div>
 
       <div class="card">
@@ -473,27 +525,19 @@
           <button id="homeButton" class="btn" type="button">
             自チーム
           </button>
+
           <button id="awayButton" class="btn" type="button">
             相手チーム
           </button>
         </div>
 
-        <div id="homePlayerArea">
-          <label for="homePlayer">② 自チームの背番号</label>
-          <select id="homePlayer"></select>
+        <label for="playPlayer">② 背番号を選択</label>
+        <select id="playPlayer"></select>
 
-          <p class="hint">
-            コートにいる選手を選べます。
-            わからない場合は「背番号不明」を選んでください。
-          </p>
-        </div>
-
-        <div id="awayPlayerArea" hidden>
-          <p class="hint">② 相手選手の背番号</p>
-          <p id="awayPlayerText" class="court-text"></p>
-          <div id="awayNumbers" class="number-grid"></div>
-          <p class="hint">相手選手は1〜30番から選べます。</p>
-        </div>
+        <p class="hint">
+          選んだチームのコート上の選手が表示されます。
+          選手がわからない場合は「背番号不明」を選んでください。
+        </p>
 
         <p class="hint">③ 内容を押して記録</p>
 
@@ -501,6 +545,7 @@
           <button class="btn point" type="button" data-action="spike">
             スパイク得点
           </button>
+
           <button class="btn miss" type="button" data-action="miss_spike">
             スパイクミス
           </button>
@@ -508,6 +553,7 @@
           <button class="btn point" type="button" data-action="block">
             ブロック得点
           </button>
+
           <button class="btn miss" type="button" data-action="miss_block">
             ブロックの反則・ミス
           </button>
@@ -515,6 +561,7 @@
           <button class="btn point" type="button" data-action="serve">
             サービスエース
           </button>
+
           <button class="btn miss" type="button" data-action="miss_serve">
             サーブミス
           </button>
@@ -522,6 +569,7 @@
           <button class="btn point" type="button" data-action="other">
             その他の得点
           </button>
+
           <button class="btn miss" type="button" data-action="miss">
             その他のミス
           </button>
@@ -543,7 +591,19 @@
 
       <div class="card">
         <p class="eyebrow">SUBSTITUTION</p>
-        <h3>自チームの選手交代</h3>
+        <h3>選手交代</h3>
+
+        <p class="hint">交代するチームを選択</p>
+
+        <div class="button-row">
+          <button id="subHomeButton" class="btn" type="button">
+            自チーム
+          </button>
+
+          <button id="subAwayButton" class="btn" type="button">
+            相手チーム
+          </button>
+        </div>
 
         <label for="playerOut">コートを出る選手</label>
         <select id="playerOut"></select>
@@ -561,7 +621,7 @@
 
         <p class="hint">
           交代回数・ローテーション・リベロのルールは
-          自動判定されません。相手チームの交代は記録できません。
+          自動判定されません。試合のルールに合わせて確認してください。
         </p>
       </div>
 
@@ -573,6 +633,7 @@
           <button id="undoButton" class="btn" type="button">
             直前を取り消す
           </button>
+
           <button id="nextSetButton" class="btn" type="button">
             次のセットへ
           </button>
@@ -580,13 +641,15 @@
 
         <p class="hint">
           セット終了は自動判定されません。
-          次のセットでは、開始メンバー6人を再び選んでください。
+          次のセットでは、両チームの開始メンバーを選び直してください。
         </p>
       </div>
+
     </section>
 
     <!-- 記録画面 -->
     <section id="page-records" hidden>
+
       <div class="page-title">
         <h2>記録</h2>
         <span>RECORDS</span>
@@ -627,6 +690,7 @@
                 <th>回数</th>
               </tr>
             </thead>
+
             <tbody id="summaryBody"></tbody>
           </table>
         </div>
@@ -660,10 +724,12 @@
           試合の記録をすべて消す
         </button>
       </div>
+
     </section>
 
     <!-- 選手登録画面 -->
     <section id="page-roster" hidden>
+
       <div class="page-title">
         <h2>選手登録</h2>
         <span>ROSTER</span>
@@ -687,6 +753,7 @@
                 <th>操作</th>
               </tr>
             </thead>
+
             <tbody id="rosterBody"></tbody>
           </table>
         </div>
@@ -721,17 +788,20 @@
           コートにいる選手は削除できません。
         </p>
       </div>
+
     </section>
+
   </main>
 
   <p class="footer-note">
     記録と選手登録は、この端末のブラウザに保存されます。
     URLを共有しても、記録は他の端末に自動共有されません。
   </p>
+
 </div>
 
 <script>
-  // 直前の背番号のみの版と同じ保存先を使用
+  // 直前の背番号のみの版と同じ保存先
   const STORAGE_KEY = "volleyball_number_only_v1";
 
   const actionNames = {
@@ -756,6 +826,11 @@
     "その他"
   ];
 
+  const awayNumbers = Array.from(
+    { length: 30 },
+    (_, index) => String(index + 1)
+  );
+
   function defaultRoster() {
     return Array.from({ length: 14 }, (_, index) => ({
       number: String(index + 1),
@@ -769,10 +844,13 @@
   };
 
   let selectedTeam = "home";
-  let selectedAwayNumber = "";
-  let starterDraft = new Set();
+  let substitutionTeam = "home";
 
-  // 読み込みに失敗したとき、保存データを上書きしないための設定
+  let starterDraft = {
+    home: new Set(),
+    away: new Set()
+  };
+
   let storageAvailable = true;
 
   const $ = (id) => document.getElementById(id);
@@ -800,7 +878,7 @@
 
       alert(
         "保存データを読み込めませんでした。" +
-        "元のデータを上書きしないため、今回は保存を停止します。" +
+        "元のデータを上書きしないため、保存を停止します。" +
         "このまま試合の記録を始めないでください。"
       );
     }
@@ -822,7 +900,8 @@
 
       alert(
         "端末に保存できませんでした。" +
-        "画面を閉じると変更が失われる可能性があります。"
+        "画面を閉じると変更が失われる可能性があります。" +
+        "必要な記録はCSVで保存してください。"
       );
 
       return false;
@@ -838,6 +917,7 @@
 
     document.querySelectorAll("[data-page]").forEach((button) => {
       const active = button.dataset.page === page;
+
       button.classList.toggle("active", active);
 
       if (active) {
@@ -869,6 +949,10 @@
     return [...numbers].sort((a, b) => Number(a) - Number(b));
   }
 
+  function findPlayer(number) {
+    return state.roster.find((player) => player.number === number);
+  }
+
   function playerLabel(player) {
     let label = player.number + "番";
 
@@ -879,16 +963,32 @@
     return label;
   }
 
-  function findPlayer(number) {
-    return state.roster.find((player) => player.number === number);
+  function numberLabel(team, number) {
+    if (team === "home") {
+      const player = findPlayer(number);
+
+      if (player) {
+        return playerLabel(player);
+      }
+    }
+
+    return number + "番";
   }
 
-  // 記録を順に読み、現在の得点とコート上の選手を計算
+  /*
+    これまでの自チームの記録も読み込めるように、
+    自チームの開始メンバーは "starters"、
+    自チームの交代は "substitution" のまま使用します。
+
+    相手チームには別の種類を追加しています。
+  */
   function getMatchData() {
     let setNumber = 1;
     let homeScore = 0;
     let awayScore = 0;
-    let court = null;
+
+    let homeCourt = null;
+    let awayCourt = null;
 
     const timeline = [];
 
@@ -897,17 +997,33 @@
         setNumber += 1;
         homeScore = 0;
         awayScore = 0;
-        court = null;
+        homeCourt = null;
+        awayCourt = null;
+
       } else if (event.type === "starters") {
-        court = Array.isArray(event.players)
+        homeCourt = Array.isArray(event.players)
           ? event.players.map(String)
           : [];
+
+      } else if (event.type === "awayStarters") {
+        awayCourt = Array.isArray(event.players)
+          ? event.players.map(String)
+          : [];
+
       } else if (event.type === "substitution") {
-        if (court) {
-          court = court.map((number) =>
+        if (homeCourt) {
+          homeCourt = homeCourt.map((number) =>
             number === event.out ? event.in : number
           );
         }
+
+      } else if (event.type === "awaySubstitution") {
+        if (awayCourt) {
+          awayCourt = awayCourt.map((number) =>
+            number === event.out ? event.in : number
+          );
+        }
+
       } else if (
         event.type === "play" &&
         event.action !== "timeout"
@@ -935,9 +1051,14 @@
       setNumber,
       homeScore,
       awayScore,
-      court,
+      homeCourt,
+      awayCourt,
       timeline
     };
+  }
+
+  function getCourt(match, team) {
+    return team === "home" ? match.homeCourt : match.awayCourt;
   }
 
   function makeOption(value, text) {
@@ -947,128 +1068,75 @@
     return option;
   }
 
-  function renderStarterArea(match) {
-    const hasCourt = Array.isArray(match.court);
-
-    $("starterArea").hidden = hasCourt;
-    $("courtArea").hidden = !hasCourt;
-
-    if (hasCourt) {
-      const numbers = sortNumbers(match.court);
-
-      $("courtPlayersText").textContent =
-        numbers.map((number) => number + "番").join(" ・ ");
-
-      return;
-    }
-
-    starterDraft = new Set(
-      [...starterDraft].filter((number) => findPlayer(number))
+  function restoreSelectValue(select, oldValue) {
+    const exists = [...select.options].some(
+      (option) => option.value === oldValue
     );
 
-    $("starterCount").textContent =
-      "選択中：" + starterDraft.size + "人 / 6人";
-
-    const area = $("starterButtons");
-    area.replaceChildren();
-
-    state.roster.forEach((player) => {
-      const button = document.createElement("button");
-      const selected = starterDraft.has(player.number);
-
-      button.type = "button";
-      button.textContent = player.number + "番";
-      button.classList.toggle("selected", selected);
-      button.setAttribute("aria-pressed", String(selected));
-
-      button.addEventListener("click", () => {
-        if (starterDraft.has(player.number)) {
-          starterDraft.delete(player.number);
-        } else {
-          if (starterDraft.size >= 6) {
-            alert("最初に出る選手は6人を選んでください。");
-            return;
-          }
-
-          starterDraft.add(player.number);
-        }
-
-        renderStarterArea(getMatchData());
-      });
-
-      area.appendChild(button);
-    });
-  }
-
-  function renderHomePlayerOptions(match) {
-    const select = $("homePlayer");
-    const oldValue = select.value;
-
-    select.replaceChildren();
-    select.appendChild(
-      makeOption("", "背番号を選んでください")
-    );
-    select.appendChild(
-      makeOption("unknown", "背番号不明")
-    );
-
-    if (match.court) {
-      sortNumbers(match.court).forEach((number) => {
-        const player = findPlayer(number);
-        const label = player
-          ? playerLabel(player)
-          : number + "番";
-
-        select.appendChild(makeOption(number, label));
-      });
-    }
-
-    if ([...select.options].some((option) => option.value === oldValue)) {
+    if (exists) {
       select.value = oldValue;
     }
   }
 
-  function renderSubstitutionOptions(match) {
-    const outSelect = $("playerOut");
-    const inSelect = $("playerIn");
+  function renderStarterArea(team, match) {
+    const court = getCourt(match, team);
 
-    const oldOut = outSelect.value;
-    const oldIn = inSelect.value;
+    const starterArea = $(team + "StarterArea");
+    const courtArea = $(team + "CourtArea");
 
-    outSelect.replaceChildren();
-    inSelect.replaceChildren();
+    starterArea.hidden = Array.isArray(court);
+    courtArea.hidden = !Array.isArray(court);
 
-    outSelect.appendChild(makeOption("", "出る選手を選択"));
-    inSelect.appendChild(makeOption("", "入る選手を選択"));
+    if (Array.isArray(court)) {
+      $(team + "CourtText").textContent = sortNumbers(court)
+        .map((number) => number + "番")
+        .join(" ・ ");
 
-    if (match.court) {
-      sortNumbers(match.court).forEach((number) => {
-        const player = findPlayer(number);
+      return;
+    }
 
-        outSelect.appendChild(
-          makeOption(
-            number,
-            player ? playerLabel(player) : number + "番"
-          )
-        );
+    const candidates = team === "home"
+      ? state.roster.map((player) => player.number)
+      : awayNumbers;
+
+    starterDraft[team] = new Set(
+      [...starterDraft[team]].filter(
+        (number) => candidates.includes(number)
+      )
+    );
+
+    $(team + "StarterCount").textContent =
+      "選択中：" + starterDraft[team].size + "人 / 6人";
+
+    const area = $(team + "StarterButtons");
+    area.replaceChildren();
+
+    sortNumbers(candidates).forEach((number) => {
+      const button = document.createElement("button");
+      const selected = starterDraft[team].has(number);
+
+      button.type = "button";
+      button.textContent = number + "番";
+      button.classList.toggle("selected", selected);
+      button.setAttribute("aria-pressed", String(selected));
+
+      button.addEventListener("click", () => {
+        if (starterDraft[team].has(number)) {
+          starterDraft[team].delete(number);
+        } else {
+          if (starterDraft[team].size >= 6) {
+            alert("最初に出る選手は6人を選んでください。");
+            return;
+          }
+
+          starterDraft[team].add(number);
+        }
+
+        renderStarterArea(team, getMatchData());
       });
 
-      state.roster
-        .filter((player) => !match.court.includes(player.number))
-        .forEach((player) => {
-          inSelect.appendChild(
-            makeOption(player.number, playerLabel(player))
-          );
-        });
-    }
-
-    if ([...outSelect.options].some((option) => option.value === oldOut)) {
-      outSelect.value = oldOut;
-    }
-
-    if ([...inSelect.options].some((option) => option.value === oldIn)) {
-      inSelect.value = oldIn;
-    }
+      area.appendChild(button);
+    });
   }
 
   function renderTeamSelection() {
@@ -1079,40 +1147,97 @@
 
     $("homeButton").setAttribute("aria-pressed", String(isHome));
     $("awayButton").setAttribute("aria-pressed", String(!isHome));
-
-    $("homePlayerArea").hidden = !isHome;
-    $("awayPlayerArea").hidden = isHome;
   }
 
-  function renderAwayNumbers() {
-    const area = $("awayNumbers");
-    area.replaceChildren();
+  function renderPlayPlayerOptions(match) {
+    const select = $("playPlayer");
+    const oldValue = select.value;
+    const court = getCourt(match, selectedTeam);
 
-    const values = [
-      "",
-      ...Array.from({ length: 30 }, (_, index) => String(index + 1))
-    ];
+    select.replaceChildren();
 
-    values.forEach((number) => {
-      const button = document.createElement("button");
-      const selected = number === selectedAwayNumber;
+    select.appendChild(
+      makeOption("", "背番号を選んでください")
+    );
 
-      button.type = "button";
-      button.textContent = number || "不明";
-      button.classList.toggle("selected", selected);
-      button.setAttribute("aria-pressed", String(selected));
+    select.appendChild(
+      makeOption("unknown", "背番号不明")
+    );
 
-      button.addEventListener("click", () => {
-        selectedAwayNumber = number;
-        renderAwayNumbers();
+    if (court) {
+      sortNumbers(court).forEach((number) => {
+        select.appendChild(
+          makeOption(number, numberLabel(selectedTeam, number))
+        );
+      });
+    }
+
+    restoreSelectValue(select, oldValue);
+  }
+
+  function renderSubstitutionSelection(match) {
+    const isHome = substitutionTeam === "home";
+
+    $("subHomeButton").classList.toggle("selected", isHome);
+    $("subAwayButton").classList.toggle("selected", !isHome);
+
+    $("subHomeButton").setAttribute(
+      "aria-pressed",
+      String(isHome)
+    );
+
+    $("subAwayButton").setAttribute(
+      "aria-pressed",
+      String(!isHome)
+    );
+
+    const outSelect = $("playerOut");
+    const inSelect = $("playerIn");
+
+    const oldOut = outSelect.value;
+    const oldIn = inSelect.value;
+
+    const court = getCourt(match, substitutionTeam);
+
+    outSelect.replaceChildren();
+    inSelect.replaceChildren();
+
+    outSelect.appendChild(
+      makeOption("", "出る選手を選択")
+    );
+
+    inSelect.appendChild(
+      makeOption("", "入る選手を選択")
+    );
+
+    if (court) {
+      sortNumbers(court).forEach((number) => {
+        outSelect.appendChild(
+          makeOption(
+            number,
+            numberLabel(substitutionTeam, number)
+          )
+        );
       });
 
-      area.appendChild(button);
-    });
+      const candidates = substitutionTeam === "home"
+        ? state.roster.map((player) => player.number)
+        : awayNumbers;
 
-    $("awayPlayerText").textContent = selectedAwayNumber
-      ? "選択中：" + selectedAwayNumber + "番"
-      : "選択中：背番号不明";
+      sortNumbers(candidates)
+        .filter((number) => !court.includes(number))
+        .forEach((number) => {
+          inSelect.appendChild(
+            makeOption(
+              number,
+              numberLabel(substitutionTeam, number)
+            )
+          );
+        });
+    }
+
+    restoreSelectValue(outSelect, oldOut);
+    restoreSelectValue(inSelect, oldIn);
   }
 
   function renderRoster() {
@@ -1159,16 +1284,21 @@
       deleteButton.textContent = "削除";
 
       deleteButton.addEventListener("click", () => {
-        const current = getMatchData();
+        const match = getMatchData();
 
-        if (current.court && current.court.includes(player.number)) {
+        if (
+          match.homeCourt &&
+          match.homeCourt.includes(player.number)
+        ) {
           alert(
             player.number + "番はコートにいるため削除できません。"
           );
           return;
         }
 
-        if (!confirm(player.number + "番を選手登録から削除しますか？")) {
+        if (
+          !confirm(player.number + "番を選手登録から削除しますか？")
+        ) {
           return;
         }
 
@@ -1176,7 +1306,8 @@
           (item) => item.number !== player.number
         );
 
-        starterDraft.delete(player.number);
+        starterDraft.home.delete(player.number);
+
         saveState();
         render();
       });
@@ -1306,17 +1437,31 @@
       return "セット開始";
     }
 
-    if (event.type === "starters") {
+    if (
+      event.type === "starters" ||
+      event.type === "awayStarters"
+    ) {
       const players = Array.isArray(event.players)
         ? sortNumbers(event.players)
         : [];
 
-      return "開始メンバー：" +
+      const team = event.type === "starters"
+        ? "自チーム"
+        : "相手チーム";
+
+      return team + " 開始メンバー：" +
         players.map((number) => number + "番").join("・");
     }
 
-    if (event.type === "substitution") {
-      return "自チーム交代：" +
+    if (
+      event.type === "substitution" ||
+      event.type === "awaySubstitution"
+    ) {
+      const team = event.type === "substitution"
+        ? "自チーム"
+        : "相手チーム";
+
+      return team + " 交代：" +
         event.out + "番 → " + event.in + "番";
     }
 
@@ -1368,46 +1513,55 @@
     $("homeScore").textContent = match.homeScore;
     $("awayScore").textContent = match.awayScore;
 
-    renderStarterArea(match);
+    renderStarterArea("home", match);
+    renderStarterArea("away", match);
+
     renderTeamSelection();
-    renderHomePlayerOptions(match);
-    renderSubstitutionOptions(match);
+    renderPlayPlayerOptions(match);
+    renderSubstitutionSelection(match);
+
     renderRoster();
     renderSummary();
     renderHistory(match);
   }
 
-  function confirmStarters() {
-    if (starterDraft.size !== 6) {
-      alert("最初にコートに出る選手を6人選んでください。");
+  function confirmStarters(team) {
+    if (starterDraft[team].size !== 6) {
+      alert(teamName(team) + "の選手を6人選んでください。");
       return;
     }
 
     const match = getMatchData();
 
-    if (match.court) {
-      alert("このセットの開始メンバーは登録済みです。");
+    if (getCourt(match, team)) {
+      alert(teamName(team) + "の開始メンバーは登録済みです。");
       return;
     }
 
     state.events.push({
-      type: "starters",
-      players: sortNumbers(starterDraft),
+      type: team === "home" ? "starters" : "awayStarters",
+      players: sortNumbers(starterDraft[team]),
       time: currentTime()
     });
 
-    starterDraft.clear();
+    starterDraft[team].clear();
+
     saveState();
     render();
   }
 
   function recordSubstitution() {
     const match = getMatchData();
+    const court = getCourt(match, substitutionTeam);
+
     const out = $("playerOut").value;
     const incoming = $("playerIn").value;
 
-    if (!match.court) {
-      alert("先に、このセットの開始メンバー6人を選んでください。");
+    if (!court) {
+      alert(
+        "先に、" + teamName(substitutionTeam) +
+        "の開始メンバー6人を選んでください。"
+      );
       return;
     }
 
@@ -1416,22 +1570,30 @@
       return;
     }
 
+    const incomingExists = substitutionTeam === "home"
+      ? Boolean(findPlayer(incoming))
+      : awayNumbers.includes(incoming);
+
     if (
-      !match.court.includes(out) ||
-      match.court.includes(incoming) ||
-      !findPlayer(incoming)
+      !court.includes(out) ||
+      court.includes(incoming) ||
+      !incomingExists
     ) {
       alert("選手の状態が変わりました。もう一度選んでください。");
       render();
       return;
     }
 
-    if (!confirm(out + "番に代わって" + incoming + "番が入りますか？")) {
-      return;
-    }
+    const message =
+      teamName(substitutionTeam) + "の交代です。\n" +
+      out + "番に代わって" + incoming + "番が入りますか？";
+
+    if (!confirm(message)) return;
 
     state.events.push({
-      type: "substitution",
+      type: substitutionTeam === "home"
+        ? "substitution"
+        : "awaySubstitution",
       out: out,
       in: incoming,
       time: currentTime()
@@ -1449,35 +1611,38 @@
 
     // タイムアウトは背番号を選ばなくても記録できる
     if (action !== "timeout") {
-      if (selectedTeam === "home") {
-        if (!match.court) {
-          alert("先に、このセットの開始メンバー6人を選んでください。");
+      const court = getCourt(match, selectedTeam);
+
+      if (!court) {
+        alert(
+          "先に、" + teamName(selectedTeam) +
+          "の開始メンバー6人を選んでください。"
+        );
+        return;
+      }
+
+      const selectedNumber = $("playPlayer").value;
+
+      if (!selectedNumber) {
+        alert(
+          "背番号を選んでください。" +
+          "不明な場合は「背番号不明」を選んでください。"
+        );
+        return;
+      }
+
+      if (selectedNumber !== "unknown") {
+        if (!court.includes(selectedNumber)) {
+          alert("コートにいる選手を選んでください。");
           return;
         }
 
-        const selectedNumber = $("homePlayer").value;
+        number = selectedNumber;
 
-        if (!selectedNumber) {
-          alert(
-            "自チームの背番号を選んでください。" +
-            "不明な場合は「背番号不明」を選んでください。"
-          );
-          return;
-        }
-
-        if (selectedNumber !== "unknown") {
-          if (!match.court.includes(selectedNumber)) {
-            alert("コートにいる選手を選んでください。");
-            return;
-          }
-
-          const player = findPlayer(selectedNumber);
-
-          number = selectedNumber;
+        if (selectedTeam === "home") {
+          const player = findPlayer(number);
           position = player ? player.position || "" : "";
         }
-      } else {
-        number = selectedAwayNumber;
       }
     }
 
@@ -1527,6 +1692,28 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  function eventTeam(event) {
+    if (event.type === "play") {
+      return teamName(event.team);
+    }
+
+    if (
+      event.type === "starters" ||
+      event.type === "substitution"
+    ) {
+      return "自チーム";
+    }
+
+    if (
+      event.type === "awayStarters" ||
+      event.type === "awaySubstitution"
+    ) {
+      return "相手チーム";
+    }
+
+    return "";
+  }
+
   function downloadHistory() {
     if (state.events.length === 0) {
       alert("ダウンロードする記録がありません。");
@@ -1550,23 +1737,41 @@
     getMatchData().timeline.forEach((item) => {
       const event = item.event;
 
+      const isSubstitution =
+        event.type === "substitution" ||
+        event.type === "awaySubstitution";
+
       let kind = "記録";
 
-      if (event.type === "play") kind = "プレー";
-      if (event.type === "starters") kind = "開始メンバー";
-      if (event.type === "substitution") kind = "選手交代";
-      if (event.type === "nextSet") kind = "セット開始";
+      if (event.type === "play") {
+        kind = "プレー";
+      }
+
+      if (
+        event.type === "starters" ||
+        event.type === "awayStarters"
+      ) {
+        kind = "開始メンバー";
+      }
+
+      if (isSubstitution) {
+        kind = "選手交代";
+      }
+
+      if (event.type === "nextSet") {
+        kind = "セット開始";
+      }
 
       rows.push([
         item.setNumber,
         event.time || "",
         kind,
-        event.type === "play" ? teamName(event.team) : "",
+        eventTeam(event),
         event.type === "play" ? event.number || "" : "",
         event.type === "play" ? event.position || "" : "",
         eventDescription(event),
-        event.type === "substitution" ? event.out : "",
-        event.type === "substitution" ? event.in : "",
+        isSubstitution ? event.out : "",
+        isSubstitution ? event.in : "",
         item.homeScore,
         item.awayScore
       ]);
@@ -1606,33 +1811,62 @@
     downloadCsv("バレーボール選手別集計.csv", rows);
   }
 
-  // メニューの切り替え
+  function clearStarterDrafts() {
+    starterDraft.home.clear();
+    starterDraft.away.clear();
+  }
+
+  // メニュー
   document.querySelectorAll("[data-page]").forEach((button) => {
     button.addEventListener("click", () => {
       showPage(button.dataset.page);
     });
   });
 
+  // プレーするチーム
   $("homeButton").addEventListener("click", () => {
     selectedTeam = "home";
+    $("playPlayer").value = "";
     renderTeamSelection();
+    renderPlayPlayerOptions(getMatchData());
   });
 
   $("awayButton").addEventListener("click", () => {
     selectedTeam = "away";
+    $("playPlayer").value = "";
     renderTeamSelection();
+    renderPlayPlayerOptions(getMatchData());
   });
 
+  // 交代するチーム
+  $("subHomeButton").addEventListener("click", () => {
+    substitutionTeam = "home";
+    $("playerOut").value = "";
+    $("playerIn").value = "";
+    renderSubstitutionSelection(getMatchData());
+  });
+
+  $("subAwayButton").addEventListener("click", () => {
+    substitutionTeam = "away";
+    $("playerOut").value = "";
+    $("playerIn").value = "";
+    renderSubstitutionSelection(getMatchData());
+  });
+
+  // プレーの記録
   document.querySelectorAll("[data-action]").forEach((button) => {
     button.addEventListener("click", () => {
       recordAction(button.dataset.action);
     });
   });
 
-  $("confirmStartersButton").addEventListener(
-    "click",
-    confirmStarters
-  );
+  $("confirmHomeStarters").addEventListener("click", () => {
+    confirmStarters("home");
+  });
+
+  $("confirmAwayStarters").addEventListener("click", () => {
+    confirmStarters("away");
+  });
 
   $("substitutionButton").addEventListener(
     "click",
@@ -1648,7 +1882,8 @@
     }
 
     state.events.pop();
-    starterDraft.clear();
+    clearStarterDrafts();
+
     saveState();
     render();
   });
@@ -1661,7 +1896,8 @@
       time: currentTime()
     });
 
-    starterDraft.clear();
+    clearStarterDrafts();
+
     saveState();
     render();
   });
@@ -1674,16 +1910,23 @@
     if (!confirmed) return;
 
     state.events = [];
-    starterDraft.clear();
+    clearStarterDrafts();
+
     saveState();
     render();
   });
 
-  $("historyCsvButton").addEventListener("click", downloadHistory);
-  $("summaryCsvButton").addEventListener("click", downloadSummary);
+  $("historyCsvButton").addEventListener(
+    "click",
+    downloadHistory
+  );
+
+  $("summaryCsvButton").addEventListener(
+    "click",
+    downloadSummary
+  );
 
   loadState();
-  renderAwayNumbers();
   render();
 </script>
 </body>
