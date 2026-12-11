@@ -3,140 +3,334 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>バレーボール試合記録</title>
+  <title>VOLLEY NOTE｜バレーボール試合記録</title>
 
   <style>
+    :root {
+      --background: #171714;
+      --surface: #242420;
+      --surface-light: #30302a;
+      --line: #414139;
+      --text: #f7f4eb;
+      --muted: #b5b2a4;
+      --accent: #e9a06f;
+      --accent-dark: #34251e;
+      --lime: #d9df9b;
+      --danger: #ed9990;
+    }
+
     * {
       box-sizing: border-box;
     }
 
+    [hidden] {
+      display: none !important;
+    }
+
     body {
       margin: 0;
-      padding: 14px;
-      background: #f2f6fa;
-      color: #243342;
-      font-family: sans-serif;
+      background: var(--background);
+      color: var(--text);
+      font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "Hiragino Kaku Gothic ProN",
+        "Noto Sans JP",
+        sans-serif;
+      line-height: 1.6;
     }
 
-    main {
-      max-width: 760px;
-      margin: 0 auto;
-    }
-
-    h1 {
-      text-align: center;
-      font-size: 24px;
-    }
-
-    h2 {
-      margin-top: 0;
-      font-size: 19px;
-    }
-
-    h3 {
-      font-size: 16px;
-    }
-
-    .card {
-      margin-bottom: 14px;
-      padding: 16px;
-      background: white;
-      border-radius: 12px;
-      box-shadow: 0 2px 8px #0001;
-    }
-
-    label {
-      display: block;
-      margin: 12px 0 5px;
-      font-weight: bold;
-    }
-
-    input,
-    select,
-    button {
-      width: 100%;
-      padding: 10px;
-      border: 1px solid #cbd5df;
-      border-radius: 7px;
-      font-size: 16px;
-    }
-
+    button,
     input,
     select {
-      background: white;
+      font: inherit;
     }
 
     button {
       cursor: pointer;
-      font-weight: bold;
-      background: #e5edf4;
-      color: #243342;
+      touch-action: manipulation;
     }
 
     button:active {
-      opacity: 0.75;
+      transform: scale(0.98);
     }
 
-    button.selected,
-    button.primary {
-      background: #1769aa;
-      color: white;
-      border-color: #1769aa;
+    .app {
+      width: min(100% - 28px, 800px);
+      margin: 0 auto;
+      padding-bottom: 60px;
     }
 
-    button.danger {
-      background: #fce7e7;
-      color: #a12626;
+    .header {
+      padding: 25px 0 16px;
     }
 
-    .row {
+    .brand {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      color: var(--accent);
+    }
+
+    .header h1 {
+      margin: 4px 0 0;
+      font-size: clamp(25px, 6vw, 38px);
+      letter-spacing: 0.03em;
+      line-height: 1.2;
+    }
+
+    .header p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .menu {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      padding: 8px 0 12px;
+      background: var(--background);
+    }
+
+    .menu button {
+      min-height: 46px;
+      padding: 8px 4px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .menu button.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #201a16;
+    }
+
+    .page-title {
       display: flex;
-      gap: 8px;
+      align-items: end;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 12px 0 14px;
+    }
+
+    .page-title h2 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.3;
+    }
+
+    .page-title span {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      font-weight: 700;
+    }
+
+    .card {
+      margin-bottom: 12px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+    }
+
+    .card h3 {
+      margin: 0 0 12px;
+      font-size: 17px;
+      line-height: 1.4;
+    }
+
+    .card h4 {
+      margin: 20px 0 8px;
+      font-size: 15px;
+    }
+
+    .eyebrow {
+      margin: 0 0 6px;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+    }
+
+    .hint {
+      margin: 8px 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .score-card {
+      padding: 20px;
+      border-color: #5a493a;
+      background: #29241f;
+    }
+
+    .set-label {
+      display: inline-block;
+      padding: 4px 10px;
+      border: 1px solid #79604b;
+      border-radius: 20px;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      text-align: center;
     }
 
-    .row > * {
-      flex: 1;
-      min-width: 0;
+    .score-team {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
     }
 
-    .grid {
+    .score {
+      font-size: clamp(48px, 12vw, 76px);
+      font-weight: 800;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .score-divider {
+      color: #897b6d;
+      font-size: 25px;
+    }
+
+    .court-text {
+      margin: 8px 0 0;
+      color: var(--lime);
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .button-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
 
-    .numbers {
+    .number-grid {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      margin-top: 8px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 7px;
+      margin: 10px 0;
     }
 
-    .numbers button {
-      padding: 10px 2px;
+    .number-grid button {
+      min-height: 43px;
+      padding: 7px 2px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--surface-light);
+      color: var(--text);
+      font-weight: 700;
     }
 
-    .scoreboard {
-      display: flex;
-      align-items: center;
-      text-align: center;
+    .number-grid button.selected {
+      border-color: var(--lime);
+      background: var(--lime);
+      color: #202116;
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface-light);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .btn.primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #201a16;
+    }
+
+    .btn.selected {
+      border-color: var(--accent);
+      background: var(--accent-dark);
+      color: #ffbd90;
+    }
+
+    .btn.danger {
+      border-color: #80514c;
+      background: #352322;
+      color: var(--danger);
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
     }
 
-    .scoreboard > div {
-      flex: 1;
-    }
-
-    .score {
-      font-size: 44px;
-      font-weight: bold;
-    }
-
-    .hint {
-      color: #596a78;
+    .action-grid .btn {
+      min-height: 54px;
       font-size: 14px;
-      line-height: 1.5;
+    }
+
+    .action-grid .point {
+      border-color: #626747;
+      background: #32372a;
+      color: #e1e8aa;
+    }
+
+    .action-grid .miss {
+      border-color: #6a4c3c;
+      background: #3a2b25;
+      color: #f1b28e;
+    }
+
+    .stack {
+      display: grid;
+      gap: 8px;
+    }
+
+    .spacer {
+      margin-top: 12px;
+    }
+
+    label {
+      display: block;
+      margin: 12px 0 5px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    select,
+    input {
+      width: 100%;
+      min-height: 46px;
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #1d1d1a;
+      color: var(--text);
+      font-size: 16px;
+    }
+
+    input::placeholder {
+      color: #7f7d72;
     }
 
     .table-wrap {
@@ -146,297 +340,398 @@
     table {
       width: 100%;
       border-collapse: collapse;
+      font-size: 13px;
       text-align: left;
     }
 
     th,
     td {
-      padding: 8px 5px;
-      border-bottom: 1px solid #e1e7ec;
+      padding: 10px 7px;
+      border-bottom: 1px solid var(--line);
       white-space: nowrap;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 700;
     }
 
     td select {
       min-width: 160px;
+      font-size: 14px;
     }
 
-    td button {
+    td .btn {
       min-width: 65px;
+      min-height: 40px;
+      font-size: 13px;
     }
 
-    .stack > button {
-      margin-top: 8px;
+    #history {
+      margin: 0;
+      padding-left: 22px;
     }
 
     #history li {
-      padding: 8px 0;
-      border-bottom: 1px solid #edf1f4;
-      line-height: 1.5;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
       overflow-wrap: anywhere;
+    }
+
+    .footer-note {
+      padding: 10px 2px;
+      color: #8b897d;
+      font-size: 12px;
+      line-height: 1.7;
     }
   </style>
 </head>
 
 <body>
-<main>
-  <h1>バレーボール試合記録</h1>
+<div class="app">
+  <header class="header">
+    <p class="brand">VOLLEY NOTE</p>
+    <h1>試合を、記録する。</h1>
+    <p>バレーボール試合記録</p>
+  </header>
 
-  <section class="card">
-    <div id="setLabel" style="text-align:center; font-weight:bold;">
-      第1セット
-    </div>
+  <nav class="menu" aria-label="画面の切り替え">
+    <button type="button" data-page="match" class="active" aria-current="page">
+      試合
+    </button>
+    <button type="button" data-page="records">
+      記録
+    </button>
+    <button type="button" data-page="roster">
+      選手登録
+    </button>
+  </nav>
 
-    <div class="scoreboard">
-      <div>
-        <div>自チーム</div>
-        <div id="homeScore" class="score">0</div>
+  <main>
+    <!-- 試合画面 -->
+    <section id="page-match">
+      <div class="page-title">
+        <h2>試合</h2>
+        <span>MATCH</span>
       </div>
 
-      <div style="flex:0;">―</div>
+      <div class="card score-card">
+        <span id="setLabel" class="set-label">第1セット</span>
 
-      <div>
-        <div>相手チーム</div>
-        <div id="awayScore" class="score">0</div>
+        <div class="scoreboard">
+          <div>
+            <div class="score-team">自チーム</div>
+            <div id="homeScore" class="score">0</div>
+          </div>
+
+          <div class="score-divider">:</div>
+
+          <div>
+            <div class="score-team">相手チーム</div>
+            <div id="awayScore" class="score">0</div>
+          </div>
+        </div>
       </div>
-    </div>
-  </section>
 
-  <section class="card">
-    <h2>コートにいる選手</h2>
+      <div class="card">
+        <p class="eyebrow">ON COURT</p>
+        <h3>コートにいる選手</h3>
 
-    <div id="starterArea">
-      <p>
-        このセットで最初にコートに出る
-        <strong>6人</strong>を選んでください。
-      </p>
+        <div id="starterArea">
+          <p class="hint">
+            このセットで最初にコートに出る6人を選んでください。
+          </p>
 
-      <p id="starterCount"></p>
-      <div id="starterButtons" class="numbers"></div>
+          <p id="starterCount" class="hint"></p>
+          <div id="starterButtons" class="number-grid"></div>
 
-      <button
-        id="confirmStartersButton"
-        class="primary"
-        type="button"
-        style="margin-top:12px;"
-      >
-        選んだ6人で開始
-      </button>
-    </div>
+          <button
+            id="confirmStartersButton"
+            class="btn primary"
+            type="button"
+          >
+            選んだ6人で開始
+          </button>
+        </div>
 
-    <div id="courtArea" hidden>
-      <p id="courtPlayersText"></p>
-      <p class="hint">
-        メンバーが変わったら、下の「選手交代」から記録してください。
-      </p>
-    </div>
-  </section>
+        <div id="courtArea" hidden>
+          <p id="courtPlayersText" class="court-text"></p>
+          <p class="hint">
+            メンバーが変わったら、下の「選手交代」で記録できます。
+          </p>
+        </div>
+      </div>
 
-  <section class="card">
-    <h2>プレーを記録</h2>
+      <div class="card">
+        <p class="eyebrow">PLAY</p>
+        <h3>プレーを記録</h3>
 
-    <p><strong>① チームを選択</strong></p>
+        <p class="hint">① プレーしたチームを選択</p>
 
-    <div class="row">
-      <button id="homeButton" type="button">自チーム</button>
-      <button id="awayButton" type="button">相手チーム</button>
-    </div>
+        <div class="button-row">
+          <button id="homeButton" class="btn" type="button">
+            自チーム
+          </button>
+          <button id="awayButton" class="btn" type="button">
+            相手チーム
+          </button>
+        </div>
 
-    <div id="homePlayerArea">
-      <label for="homePlayer">② 自チームの背番号を選択</label>
-      <select id="homePlayer"></select>
+        <div id="homePlayerArea">
+          <label for="homePlayer">② 自チームの背番号</label>
+          <select id="homePlayer"></select>
 
-      <p class="hint">
-        コートにいる選手を選べます。
-        選手がわからない場合は「背番号不明」を選んでください。
-      </p>
-    </div>
+          <p class="hint">
+            コートにいる選手を選べます。
+            わからない場合は「背番号不明」を選んでください。
+          </p>
+        </div>
 
-    <div id="awayPlayerArea" hidden>
-      <p><strong>② 相手選手の背番号を選択</strong></p>
-      <p id="awayPlayerText">選択中：番号なし</p>
-      <div id="awayNumbers" class="numbers"></div>
+        <div id="awayPlayerArea" hidden>
+          <p class="hint">② 相手選手の背番号</p>
+          <p id="awayPlayerText" class="court-text"></p>
+          <div id="awayNumbers" class="number-grid"></div>
+          <p class="hint">相手選手は1〜30番から選べます。</p>
+        </div>
 
-      <p class="hint">
-        相手選手は1〜30番から選べます。
-      </p>
-    </div>
+        <p class="hint">③ 内容を押して記録</p>
 
-    <p><strong>③ 内容を押して記録</strong></p>
+        <div class="action-grid">
+          <button class="btn point" type="button" data-action="spike">
+            スパイク得点
+          </button>
+          <button class="btn miss" type="button" data-action="miss_spike">
+            スパイクミス
+          </button>
 
-    <div class="grid">
-      <button type="button" data-action="spike">スパイク得点</button>
-      <button type="button" data-action="miss_spike">スパイクミス</button>
+          <button class="btn point" type="button" data-action="block">
+            ブロック得点
+          </button>
+          <button class="btn miss" type="button" data-action="miss_block">
+            ブロックの反則・ミス
+          </button>
 
-      <button type="button" data-action="block">ブロック得点</button>
-      <button type="button" data-action="miss_block">
-        ブロックの反則・ミス
-      </button>
+          <button class="btn point" type="button" data-action="serve">
+            サービスエース
+          </button>
+          <button class="btn miss" type="button" data-action="miss_serve">
+            サーブミス
+          </button>
 
-      <button type="button" data-action="serve">サービスエース</button>
-      <button type="button" data-action="miss_serve">サーブミス</button>
+          <button class="btn point" type="button" data-action="other">
+            その他の得点
+          </button>
+          <button class="btn miss" type="button" data-action="miss">
+            その他のミス
+          </button>
+        </div>
 
-      <button type="button" data-action="other">その他の得点</button>
-      <button type="button" data-action="miss">その他のミス</button>
+        <button
+          class="btn spacer"
+          type="button"
+          data-action="timeout"
+        >
+          タイムアウト
+        </button>
 
-      <button type="button" data-action="timeout">タイムアウト</button>
-    </div>
+        <p class="hint">
+          ミスは、相手に1点が入った場合に記録してください。
+          タイムアウトでは得点は変わりません。
+        </p>
+      </div>
 
-    <p class="hint">
-      ミスのボタンは、相手に1点が入った場合に押してください。
-      タイムアウトでは得点は変わりません。
-    </p>
-  </section>
+      <div class="card">
+        <p class="eyebrow">SUBSTITUTION</p>
+        <h3>自チームの選手交代</h3>
 
-  <section class="card">
-    <h2>自チームの選手交代</h2>
+        <label for="playerOut">コートを出る選手</label>
+        <select id="playerOut"></select>
 
-    <p class="hint">
-      交代を記録すると、コートにいる選手が入れ替わります。
-    </p>
+        <label for="playerIn">コートに入る選手</label>
+        <select id="playerIn"></select>
 
-    <label for="playerOut">コートを出る選手</label>
-    <select id="playerOut"></select>
+        <button
+          id="substitutionButton"
+          class="btn primary spacer"
+          type="button"
+        >
+          選手交代を記録
+        </button>
 
-    <label for="playerIn">コートに入る選手</label>
-    <select id="playerIn"></select>
+        <p class="hint">
+          交代回数・ローテーション・リベロのルールは
+          自動判定されません。相手チームの交代は記録できません。
+        </p>
+      </div>
 
-    <button
-      id="substitutionButton"
-      class="primary"
-      type="button"
-      style="margin-top:12px;"
-    >
-      選手交代を記録
-    </button>
+      <div class="card">
+        <p class="eyebrow">MATCH CONTROL</p>
+        <h3>試合の操作</h3>
 
-    <p class="hint">
-      このアプリは、交代回数・ローテーション・リベロのルールを
-      自動判定しません。試合のルールに合わせて確認してください。
-      相手チームの交代は記録できません。
-    </p>
-  </section>
+        <div class="button-row">
+          <button id="undoButton" class="btn" type="button">
+            直前を取り消す
+          </button>
+          <button id="nextSetButton" class="btn" type="button">
+            次のセットへ
+          </button>
+        </div>
 
-  <section class="card">
-    <h2>試合の操作</h2>
+        <p class="hint">
+          セット終了は自動判定されません。
+          次のセットでは、開始メンバー6人を再び選んでください。
+        </p>
+      </div>
+    </section>
 
-    <div class="row">
-      <button id="undoButton" type="button">直前を取り消す</button>
-      <button id="nextSetButton" type="button">次のセットへ</button>
-    </div>
+    <!-- 記録画面 -->
+    <section id="page-records" hidden>
+      <div class="page-title">
+        <h2>記録</h2>
+        <span>RECORDS</span>
+      </div>
 
-    <div class="stack">
-      <button id="historyCsvButton" class="primary" type="button">
-        試合の流れをCSVで保存
-      </button>
+      <div class="card">
+        <p class="eyebrow">EXPORT</p>
+        <h3>CSVで保存</h3>
 
-      <button id="summaryCsvButton" class="primary" type="button">
-        選手別集計をCSVで保存
-      </button>
+        <div class="stack">
+          <button id="historyCsvButton" class="btn primary" type="button">
+            試合の流れを保存
+          </button>
 
-      <button id="resetButton" class="danger" type="button">
-        試合の記録をすべて消す
-      </button>
-    </div>
+          <button id="summaryCsvButton" class="btn" type="button">
+            選手別集計を保存
+          </button>
+        </div>
 
-    <p class="hint">
-      セット終了は自動判定されません。
-      次のセットに進んだら、最初に出る6人を再び選んでください。
-      試合記録を消しても選手登録は残ります。
-    </p>
-  </section>
+        <p class="hint">
+          CSVはこの端末にダウンロードされます。
+        </p>
+      </div>
 
-  <section class="card">
-    <h2>選手別の集計</h2>
+      <div class="card">
+        <p class="eyebrow">SUMMARY</p>
+        <h3>選手別の集計</h3>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>チーム</th>
-            <th>背番号</th>
-            <th>ポジション</th>
-            <th>結果</th>
-            <th>内容</th>
-            <th>回数</th>
-          </tr>
-        </thead>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>チーム</th>
+                <th>背番号</th>
+                <th>ポジション</th>
+                <th>結果</th>
+                <th>内容</th>
+                <th>回数</th>
+              </tr>
+            </thead>
+            <tbody id="summaryBody"></tbody>
+          </table>
+        </div>
 
-        <tbody id="summaryBody"></tbody>
-      </table>
-    </div>
+        <p id="summaryEmpty" class="hint">
+          まだ集計する記録はありません。
+        </p>
+      </div>
 
-    <p id="summaryEmpty" class="hint">
-      まだ集計する記録はありません。
-    </p>
-  </section>
+      <div class="card">
+        <p class="eyebrow">TIMELINE</p>
+        <h3>試合の流れ</h3>
 
-  <section class="card">
-    <h2>試合の流れ</h2>
+        <p id="historyEmpty" class="hint">
+          まだ記録はありません。
+        </p>
 
-    <p id="historyEmpty" class="hint">
-      まだ記録はありません。
-    </p>
+        <ol id="history"></ol>
+      </div>
 
-    <ol id="history"></ol>
-  </section>
+      <div class="card">
+        <p class="eyebrow">RESET</p>
+        <h3>試合記録の削除</h3>
 
-  <section class="card">
-    <h2>自チームの選手登録</h2>
+        <p class="hint">
+          試合の得点、プレー、交代の記録をすべて消します。
+          選手登録は残ります。必要な記録は先にCSVで保存してください。
+        </p>
 
-    <p class="hint">
-      初めて使う場合は、1〜14番が登録されています。
-      ポジションは、それぞれの行で変更できます。
-    </p>
+        <button id="resetButton" class="btn danger" type="button">
+          試合の記録をすべて消す
+        </button>
+      </div>
+    </section>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>背番号</th>
-            <th>ポジション</th>
-            <th>操作</th>
-          </tr>
-        </thead>
+    <!-- 選手登録画面 -->
+    <section id="page-roster" hidden>
+      <div class="page-title">
+        <h2>選手登録</h2>
+        <span>ROSTER</span>
+      </div>
 
-        <tbody id="rosterBody"></tbody>
-      </table>
-    </div>
+      <div class="card">
+        <p class="eyebrow">PLAYERS</p>
+        <h3>自チームの選手</h3>
 
-    <p id="rosterEmpty" class="hint">
-      選手が登録されていません。
-    </p>
+        <p class="hint">
+          初めて使う場合は1〜14番が登録されています。
+          ポジションは各行で変更できます。
+        </p>
 
-    <h3>背番号を追加</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>背番号</th>
+                <th>ポジション</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="rosterBody"></tbody>
+          </table>
+        </div>
 
-    <label for="rosterNumber">背番号</label>
-    <input
-      id="rosterNumber"
-      type="number"
-      min="1"
-      max="99"
-      inputmode="numeric"
-      placeholder="例：15"
-    >
+        <p id="rosterEmpty" class="hint">
+          選手が登録されていません。
+        </p>
 
-    <button
-      id="addPlayerButton"
-      class="primary"
-      type="button"
-      style="margin-top:12px;"
-    >
-      背番号を追加
-    </button>
+        <h4>背番号を追加</h4>
 
-    <p class="hint">
-      選手を削除・変更しても、すでに記録したプレーの
-      背番号やポジションは変わりません。
-      コートにいる選手は削除できません。
-    </p>
-  </section>
-</main>
+        <label for="rosterNumber">背番号</label>
+        <input
+          id="rosterNumber"
+          type="number"
+          min="1"
+          max="99"
+          inputmode="numeric"
+          placeholder="例：15"
+        >
+
+        <button
+          id="addPlayerButton"
+          class="btn primary spacer"
+          type="button"
+        >
+          背番号を追加
+        </button>
+
+        <p class="hint">
+          選手を削除・変更しても、すでに記録したプレーの
+          背番号やポジションは変わりません。
+          コートにいる選手は削除できません。
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <p class="footer-note">
+    記録と選手登録は、この端末のブラウザに保存されます。
+    URLを共有しても、記録は他の端末に自動共有されません。
+  </p>
+</div>
 
 <script>
-  // 直前の「背番号のみ」版と同じ保存先
+  // 直前の背番号のみの版と同じ保存先を使用
   const STORAGE_KEY = "volleyball_number_only_v1";
 
   const actionNames = {
@@ -477,44 +772,82 @@
   let selectedAwayNumber = "";
   let starterDraft = new Set();
 
+  // 読み込みに失敗したとき、保存データを上書きしないための設定
+  let storageAvailable = true;
+
   const $ = (id) => document.getElementById(id);
 
   function loadState() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
 
-      if (!saved) {
-        return;
-      }
+      if (!saved) return;
 
       const parsed = JSON.parse(saved);
 
       if (
-        parsed &&
-        Array.isArray(parsed.events) &&
-        Array.isArray(parsed.roster)
+        !parsed ||
+        !Array.isArray(parsed.events) ||
+        !Array.isArray(parsed.roster)
       ) {
-        state = parsed;
-      } else {
-        alert("保存データの形式を確認できませんでした。");
+        throw new Error("保存データの形式が正しくありません");
       }
+
+      state = parsed;
     } catch (error) {
       console.error(error);
-      alert("保存データを読み込めませんでした。");
+      storageAvailable = false;
+
+      alert(
+        "保存データを読み込めませんでした。" +
+        "元のデータを上書きしないため、今回は保存を停止します。" +
+        "このまま試合の記録を始めないでください。"
+      );
     }
   }
 
   function saveState() {
+    if (!storageAvailable) {
+      alert(
+        "保存を停止しています。変更はブラウザに保存されません。"
+      );
+      return false;
+    }
+
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       return true;
     } catch (error) {
       console.error(error);
+
       alert(
-        "端末に保存できませんでした。画面を閉じると変更が失われる可能性があります。"
+        "端末に保存できませんでした。" +
+        "画面を閉じると変更が失われる可能性があります。"
       );
+
       return false;
     }
+  }
+
+  function showPage(page) {
+    const pages = ["match", "records", "roster"];
+
+    pages.forEach((name) => {
+      $("page-" + name).hidden = name !== page;
+    });
+
+    document.querySelectorAll("[data-page]").forEach((button) => {
+      const active = button.dataset.page === page;
+      button.classList.toggle("active", active);
+
+      if (active) {
+        button.setAttribute("aria-current", "page");
+      } else {
+        button.removeAttribute("aria-current");
+      }
+    });
+
+    window.scrollTo(0, 0);
   }
 
   function teamName(team) {
@@ -550,7 +883,7 @@
     return state.roster.find((player) => player.number === number);
   }
 
-  // 記録を最初から読み、現在の得点とコート上の選手を計算
+  // 記録を順に読み、現在の得点とコート上の選手を計算
   function getMatchData() {
     let setNumber = 1;
     let homeScore = 0;
@@ -624,13 +957,11 @@
       const numbers = sortNumbers(match.court);
 
       $("courtPlayersText").textContent =
-        "コートにいる選手：" +
-        numbers.map((number) => number + "番").join("・");
+        numbers.map((number) => number + "番").join(" ・ ");
 
       return;
     }
 
-    // 名簿から削除された番号は選択候補から外す
     starterDraft = new Set(
       [...starterDraft].filter((number) => findPlayer(number))
     );
@@ -741,28 +1072,16 @@
   }
 
   function renderTeamSelection() {
-    $("homeButton").classList.toggle(
-      "selected",
-      selectedTeam === "home"
-    );
+    const isHome = selectedTeam === "home";
 
-    $("awayButton").classList.toggle(
-      "selected",
-      selectedTeam === "away"
-    );
+    $("homeButton").classList.toggle("selected", isHome);
+    $("awayButton").classList.toggle("selected", !isHome);
 
-    $("homeButton").setAttribute(
-      "aria-pressed",
-      String(selectedTeam === "home")
-    );
+    $("homeButton").setAttribute("aria-pressed", String(isHome));
+    $("awayButton").setAttribute("aria-pressed", String(!isHome));
 
-    $("awayButton").setAttribute(
-      "aria-pressed",
-      String(selectedTeam === "away")
-    );
-
-    $("homePlayerArea").hidden = selectedTeam !== "home";
-    $("awayPlayerArea").hidden = selectedTeam !== "away";
+    $("homePlayerArea").hidden = !isHome;
+    $("awayPlayerArea").hidden = isHome;
   }
 
   function renderAwayNumbers() {
@@ -776,17 +1095,12 @@
 
     values.forEach((number) => {
       const button = document.createElement("button");
+      const selected = number === selectedAwayNumber;
 
       button.type = "button";
       button.textContent = number || "不明";
-      button.classList.toggle(
-        "selected",
-        number === selectedAwayNumber
-      );
-      button.setAttribute(
-        "aria-pressed",
-        String(number === selectedAwayNumber)
-      );
+      button.classList.toggle("selected", selected);
+      button.setAttribute("aria-pressed", String(selected));
 
       button.addEventListener("click", () => {
         selectedAwayNumber = number;
@@ -798,7 +1112,7 @@
 
     $("awayPlayerText").textContent = selectedAwayNumber
       ? "選択中：" + selectedAwayNumber + "番"
-      : "選択中：番号なし";
+      : "選択中：背番号不明";
   }
 
   function renderRoster() {
@@ -841,6 +1155,7 @@
       const deleteButton = document.createElement("button");
 
       deleteButton.type = "button";
+      deleteButton.className = "btn danger";
       deleteButton.textContent = "削除";
 
       deleteButton.addEventListener("click", () => {
@@ -1031,6 +1346,7 @@
 
     match.timeline.forEach((item) => {
       const li = document.createElement("li");
+
       const time = item.event.time
         ? "［" + item.event.time + "］"
         : "";
@@ -1048,9 +1364,7 @@
   function render() {
     const match = getMatchData();
 
-    $("setLabel").textContent =
-      "第" + match.setNumber + "セット";
-
+    $("setLabel").textContent = "第" + match.setNumber + "セット";
     $("homeScore").textContent = match.homeScore;
     $("awayScore").textContent = match.awayScore;
 
@@ -1145,7 +1459,8 @@
 
         if (!selectedNumber) {
           alert(
-            "自チームの背番号を選んでください。不明な場合は「背番号不明」を選んでください。"
+            "自チームの背番号を選んでください。" +
+            "不明な場合は「背番号不明」を選んでください。"
           );
           return;
         }
@@ -1204,6 +1519,7 @@
 
     link.href = url;
     link.download = filename;
+
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -1289,6 +1605,13 @@
 
     downloadCsv("バレーボール選手別集計.csv", rows);
   }
+
+  // メニューの切り替え
+  document.querySelectorAll("[data-page]").forEach((button) => {
+    button.addEventListener("click", () => {
+      showPage(button.dataset.page);
+    });
+  });
 
   $("homeButton").addEventListener("click", () => {
     selectedTeam = "home";
