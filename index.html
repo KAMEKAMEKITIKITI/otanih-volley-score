@@ -211,13 +211,11 @@
       overflow-wrap: anywhere;
     }
 
-    /* サーブ権のある学校名 */
     .score-team.serving {
       background: var(--lime);
       color: #202116;
     }
 
-    /* 色だけでなく印でも示す */
     .score-team.serving::before {
       content: "● ";
     }
@@ -469,7 +467,6 @@
       line-height: 1.7;
     }
 
-    /* 画面には表示せず、読み上げ用に残す */
     .visually-hidden {
       position: absolute;
       width: 1px;
@@ -644,10 +641,6 @@
             aria-live="polite"
           ></p>
 
-          <p class="hint">
-            ●と黄緑色はサーブ権を示します。
-          </p>
-
           <button id="undoScoreButton" class="btn" type="button">
             直前を取り消す
           </button>
@@ -669,7 +662,6 @@
 
             <div id="homeStarterArea">
               <p class="hint">
-                通常の選手を６人選びます。
                 リベロは決定後に入れ替えます。
               </p>
 
@@ -694,10 +686,6 @@
             <p class="team-heading">相手チーム</p>
 
             <div id="awayStarterArea">
-              <p class="hint">
-                １〜30番から６人を選びます。
-              </p>
-
               <p id="awayStarterCount" class="hint"></p>
               <div id="awayStarterButtons" class="number-grid"></div>
 
@@ -714,21 +702,12 @@
               <p id="awayCourtText" class="court-text"></p>
             </div>
           </div>
-
-          <p class="hint">
-            次のセットでは、両チームの開始メンバーを選び直します。
-          </p>
         </div>
 
         <!-- サーブ権 -->
         <div class="card">
           <p class="eyebrow">SERVE</p>
           <h3>サーブ権</h3>
-
-          <p class="hint">
-            セット開始時は、最初にサーブするチームを選んでください。
-            得点後は、得点したチームに自動で切り替わります。
-          </p>
 
           <div class="button-row">
             <button id="serveHomeButton" class="btn" type="button">
@@ -741,7 +720,8 @@
           </div>
 
           <p class="hint">
-            手動で選び直した場合も履歴に残り、取り消せます。
+            得点後は自動で切り替わります。
+            手動変更も履歴に残り、取り消せます。
           </p>
         </div>
 
@@ -750,7 +730,7 @@
           <p class="eyebrow">PLAY</p>
           <h3>プレーを記録</h3>
 
-          <p class="hint">① プレーしたチームを選択</p>
+          <p class="hint">① チーム</p>
 
           <div class="button-row">
             <button id="homeButton" class="btn" type="button">
@@ -762,7 +742,7 @@
             </button>
           </div>
 
-          <p class="hint">② プレーした選手を選択</p>
+          <p class="hint">② 選手</p>
 
           <p
             id="selectedPlayerText"
@@ -775,14 +755,12 @@
           <div id="playPlayerButtons" class="player-grid"></div>
 
           <p class="hint">
-            選手がわからない場合は「背番号不明」を選んでください。
-            選手の選択は、チームを変更するまでなどの間、維持されます。
+            選手の選択は、チーム変更などまで維持されます。
           </p>
 
-          <p class="hint">③ 内容を押して記録</p>
+          <p class="hint">③ プレー内容</p>
 
           <div class="action-grid">
-            <!-- スパイク -->
             <button
               class="btn point"
               type="button"
@@ -807,7 +785,6 @@
               スパイク得点なし
             </button>
 
-            <!-- ブロック -->
             <button
               class="btn point"
               type="button"
@@ -824,7 +801,6 @@
               ブロックの反則・ミス
             </button>
 
-            <!-- サーブ -->
             <button
               class="btn point"
               type="button"
@@ -841,7 +817,6 @@
               サーブミス
             </button>
 
-            <!-- その他 -->
             <button
               class="btn point"
               type="button"
@@ -892,14 +867,13 @@
           </div>
 
           <p class="hint">
-            「スパイク得点なし」は打数だけを記録し、得点は変わりません。
+            「スパイク得点なし」は打数のみ記録します。
             相手のブロック得点などは別に記録してください。
           </p>
 
           <p class="hint">
             ミスは相手に１点が入った場合に記録してください。
-            同じ１点について、得点と相手のミスを両方記録すると
-            ２点になるため、どちらか一方を選んでください。
+            同じ１点は、得点かミスのどちらか一方を記録してください。
           </p>
         </div>
 
@@ -937,11 +911,7 @@
           </div>
 
           <p class="hint">
-            リベロは２人まで登録できます。一度に出場するのは１人です。
             戻すときは、入れ替わった元の選手が戻ります。
-          </p>
-
-          <p class="hint">
             入れ替えのタイミングやローテーションは自動判定しません。
             相手チームのリベロ専用操作には対応していません。
           </p>
@@ -977,7 +947,6 @@
           </button>
 
           <p class="hint">
-            自チームのリベロは専用の入れ替え欄から操作してください。
             交代回数などのルールは自動判定しません。
           </p>
         </div>
@@ -1004,8 +973,8 @@
           </button>
 
           <p class="hint">
-            初期値は25点です。15点先取などの場合は変更してください。
-            目標点数以上かつ２点差で、セット終了を確認します。
+            初期値は25点です。目標点数以上かつ２点差で、
+            セット終了を確認します。
           </p>
 
           <div class="button-row spacer">
@@ -1021,7 +990,7 @@
           <p class="hint">
             取り消しは最新の履歴から１件ずつです。
             次のセットへの移動も取り消せます。
-            セット終了や試合終了は自動確定しません。
+            セット・試合は自動終了しません。
           </p>
         </div>
       </div>
@@ -1101,9 +1070,8 @@
         </div>
 
         <p class="hint">
-          縦軸は「自チーム得点－相手チーム得点」です。
-          ０より上は自チームのリード、下は相手チームのリードです。
-          横軸は、そのセットで記録した得点の順番です。
+          縦軸は「自チーム得点－相手チーム得点」、
+          横軸は得点の順番です。
         </p>
       </div>
 
@@ -1122,7 +1090,6 @@
         </div>
 
         <p class="hint">
-          スパイク集計・選手別集計と、それぞれのCSVが切り替わります。
           自チームの名前は、選手登録の現在の名前を表示します。
           集計CSVには名前を含めません。
         </p>
@@ -1269,7 +1236,6 @@
         <h3>試合全体のメモ</h3>
 
         <p class="hint">
-          試合全体について自由に記入できます。
           編集後は「メモを保存」を押してください。
         </p>
 
@@ -3404,10 +3370,6 @@
     $("homeScore").textContent = match.homeScore;
     $("awayScore").textContent = match.awayScore;
 
-    /*
-      サーブ権を学校名の色と印で表示します。
-      読み上げ用の文字も更新します。
-    */
     $("serveStatus").textContent = match.serveTeam
       ? "サーブ権：" + teamName(match.serveTeam)
       : "サーブ権：未選択";
