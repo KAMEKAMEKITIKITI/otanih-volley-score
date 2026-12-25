@@ -340,10 +340,6 @@
       color: #c3dfea;
     }
 
-    .action-grid .action-wide {
-      grid-column: 1 / -1;
-    }
-
     .selection-status {
       margin: 10px 0;
       padding: 10px 12px;
@@ -354,6 +350,19 @@
       font-size: 14px;
       font-weight: 800;
       overflow-wrap: anywhere;
+    }
+
+    .server-box {
+      margin-top: 14px;
+      padding: 12px;
+      border: 1px solid #626747;
+      border-radius: 12px;
+      background: #292e23;
+    }
+
+    .server-box h4 {
+      margin: 0 0 8px;
+      color: var(--lime);
     }
 
     .stack {
@@ -643,7 +652,7 @@
 
           <p
             id="serveStatus"
-            class="visually-hidden"
+            class="hint"
             aria-live="polite"
           ></p>
 
@@ -660,7 +669,7 @@
           </p>
         </div>
 
-        <!-- 開始メンバー -->
+        <!-- コート -->
         <div class="card">
           <p class="eyebrow">ON COURT</p>
           <h3>コートにいる選手</h3>
@@ -721,7 +730,7 @@
         </div>
 
         <!-- サーブ権 -->
-        <div class="card">
+        <div id="serveCard" class="card">
           <p class="eyebrow">SERVE</p>
           <h3>サーブ権</h3>
 
@@ -739,6 +748,25 @@
             得点後は自動で切り替わります。
             手動変更も履歴に残り、取り消せます。
           </p>
+
+          <div id="serverBox" class="server-box" hidden>
+            <h4>自チームのサーバー</h4>
+
+            <p
+              id="serverStatus"
+              class="hint"
+              aria-live="polite"
+            ></p>
+
+            <div
+              id="serverButtons"
+              class="player-grid"
+            ></div>
+
+            <p class="hint">
+              サーバーの選択・変更も履歴に残ります。
+            </p>
+          </div>
         </div>
 
         <!-- プレー -->
@@ -777,6 +805,7 @@
           <p class="hint">③ プレー内容</p>
 
           <div class="action-grid">
+
             <button
               class="btn point"
               type="button"
@@ -791,14 +820,6 @@
               data-action="miss_spike"
             >
               スパイクミス
-            </button>
-
-            <button
-              class="btn neutral action-wide"
-              type="button"
-              data-action="spike_no_point"
-            >
-              スパイク得点なし
             </button>
 
             <button
@@ -844,7 +865,7 @@
             <button
               class="btn miss"
               type="button"
-              data-action="miss"
+              data-action="miss_team"
             >
               その他のミス
             </button>
@@ -868,9 +889,9 @@
             <button
               class="btn miss"
               type="button"
-              data-action="miss_team"
+              data-action="miss_meet"
             >
-              チームのミス
+              お見合いミス
             </button>
 
             <button
@@ -880,11 +901,16 @@
             >
               タイムアウト
             </button>
+
           </div>
 
           <p class="hint">
-            「スパイク得点なし」は打数のみ記録します。
-            相手のブロック得点などは別に記録してください。
+            サービスエース・サーブミスはサーブ中のチームを選択してください。
+            自チームは選択済みのサーバーに記録します。
+          </p>
+
+          <p class="hint">
+            その他のミス・お見合いミスは選手を特定せずに記録します。
           </p>
 
           <p class="hint">
@@ -929,7 +955,6 @@
           </div>
 
           <p class="hint">
-            戻すときは、入れ替わった元の選手が戻ります。
             入れ替えのタイミングやローテーションは自動判定しません。
             相手チームのリベロ専用操作には対応していません。
           </p>
@@ -1011,10 +1036,11 @@
 
           <p class="hint">
             取り消しは最新の履歴から１件ずつです。
-            次のセットへの移動も取り消せます。
+            サーバーの選択や次のセットへの移動も取り消せます。
             セット・試合は自動終了しません。
           </p>
         </div>
+
       </div>
     </section>
 
@@ -1075,7 +1101,6 @@
         </p>
       </div>
 
-      <!-- 得点推移 -->
       <div class="card">
         <p class="eyebrow">SCORE GRAPH</p>
         <h3>得点推移</h3>
@@ -1100,6 +1125,68 @@
         </p>
       </div>
 
+      <!-- サーブ集計 -->
+      <div class="card">
+        <p class="eyebrow">SERVE STATS</p>
+        <h3>サーブ集計</h3>
+
+        <h4>チーム別</h4>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>チーム</th>
+                <th>本数</th>
+                <th>成功</th>
+                <th>成功率</th>
+                <th>エース</th>
+                <th>ミス</th>
+              </tr>
+            </thead>
+
+            <tbody id="serveTeamBody"></tbody>
+          </table>
+        </div>
+
+        <h4>自チームの選手別</h4>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>選手</th>
+                <th>本数</th>
+                <th>成功</th>
+                <th>成功率</th>
+                <th>エース</th>
+                <th>ミス</th>
+              </tr>
+            </thead>
+
+            <tbody id="servePlayerBody"></tbody>
+          </table>
+        </div>
+
+        <p id="servePlayerEmpty" class="hint">
+          集計する記録はありません。
+        </p>
+
+        <p id="serveUnknownText" class="hint"></p>
+
+        <p class="hint">
+          サーブ権とラリー結果から本数を推定します。
+          エースは成功数に含みます。
+          記録漏れやサーブ権の選択ミスがあると、実際の本数と異なります。
+        </p>
+
+        <p class="hint">
+          過去の記録など、サーバーを特定できない自チームのサーブは
+          選手別では「サーバー不明」に集計します。
+          サーブ権が不明なラリーは、チーム別集計に含めません。
+        </p>
+      </div>
+
       <div class="card">
         <p class="eyebrow">SUMMARY TEAM</p>
         <h3>集計するチーム</h3>
@@ -1120,6 +1207,7 @@
         </p>
       </div>
 
+      <!-- スパイク集計 -->
       <div class="card">
         <p class="eyebrow">SPIKE STATS</p>
         <h3>スパイクの集計</h3>
@@ -1130,11 +1218,8 @@
               <tr>
                 <th>背番号</th>
                 <th>名前</th>
-                <th>打数</th>
                 <th>得点</th>
                 <th>ミス</th>
-                <th>その他</th>
-                <th>決定率</th>
               </tr>
             </thead>
 
@@ -1147,14 +1232,15 @@
         </p>
 
         <p class="hint">
-          決定率＝スパイク得点÷打数×100。
-          「その他」は「スパイク得点なし」の回数です。
+          得点なしのスパイクは新しく記録しないため、
+          打数・決定率は表示しません。
+          過去の「スパイク得点なし」は履歴に残ります。
         </p>
       </div>
 
       <div class="card">
         <p class="eyebrow">SUMMARY</p>
-        <h3>選手別の集計</h3>
+        <h3>選手別・チームの集計</h3>
 
         <div class="table-wrap">
           <table>
@@ -1176,10 +1262,6 @@
         <p id="summaryEmpty" class="hint">
           選択中のチームに集計する記録はありません。
         </p>
-
-        <p class="hint">
-          チームのミスは、背番号「チーム」として集計します。
-        </p>
       </div>
 
       <div class="card">
@@ -1196,11 +1278,15 @@
           </button>
 
           <button id="summaryCsvButton" class="btn" type="button">
-            選手別集計を保存
+            選手別・チーム集計を保存
           </button>
 
           <button id="spikeCsvButton" class="btn" type="button">
             スパイク集計を保存
+          </button>
+
+          <button id="serveCsvButton" class="btn" type="button">
+            サーブ集計を保存
           </button>
         </div>
 
@@ -1211,8 +1297,8 @@
         </p>
 
         <p class="hint">
-          名前がなくても、学校名や背番号などから選手が推測される
-          場合があります。共有先に注意してください。
+          学校名や背番号などから選手が推測される場合があります。
+          共有先に注意してください。
         </p>
       </div>
 
@@ -1246,6 +1332,7 @@
           選手登録は残ります。
         </p>
       </div>
+
     </section>
 
     <!-- メモ -->
@@ -1293,8 +1380,7 @@
 
         <p class="hint">
           メモをCSVに出力すると、文章がそのまま含まれます。
-          氏名などを書いた場合は、その内容も含まれるため、
-          保存先や共有先に注意してください。
+          氏名などを書いた場合は、保存先や共有先に注意してください。
         </p>
       </div>
     </section>
@@ -1317,13 +1403,7 @@
         </p>
 
         <p class="hint">
-          名前は試合中の選手ボタンと集計画面に表示します。
-          プレーごとの記録には保存せず、CSVにも自動では出力しません。
-        </p>
-
-        <p class="hint">
           名前はこの端末のブラウザに保存されます。
-          同じブラウザを使う人には見えるため、
           学校の情報管理ルールを確認してください。
         </p>
 
@@ -1400,11 +1480,15 @@
 
 <script>
   /*
-    前回のv3と同じ保存先を使用します。
+    前回と同じ保存先・保存形式を使います。
 
-    このコード自体には、
-    データをサーバーへ送信する処理はありません。
+    新しく追加する履歴：
+    - serverSelection：自チームのサーバー選択
+    - miss_meet：お見合いミス
+
+    過去の spike_no_point や miss の記録も残します。
   */
+
   const STORAGE_KEY = "volleyball_note_v3";
   const DATA_VERSION = 3;
 
@@ -1423,13 +1507,20 @@
     block: "ブロックで得点",
     serve: "サービスエース",
     other: "その他のプレーで得点",
+
+    // 過去の個人を指定した「その他のミス」
     miss: "その他のミス",
+
     miss_spike: "スパイクミス",
     miss_block: "ブロックの反則・ミス",
     miss_serve: "サーブミス",
     miss_reception: "レセプションミス",
     miss_chance: "チャンスボールミス",
-    miss_team: "チームのミス",
+
+    // 新しい「その他のミス」は選手を特定しない
+    miss_team: "その他のミス",
+
+    miss_meet: "お見合いミス",
     timeout: "タイムアウト"
   };
 
@@ -1552,10 +1643,10 @@
   }
 
   /*
-    保存に失敗した場合は、
-    画面内のデータも変更前に戻します。
+    保存に失敗した場合は、画面内のデータも変更前に戻します。
 
-    localStorageでは同時保存を完全には防げません。
+    localStorageでは、複数タブの同時保存を
+    完全には防げません。
   */
   function commitChange(changeFunction) {
     if (!storageAvailable) {
@@ -1644,7 +1735,9 @@
   }
 
   function sortNumbers(numbers) {
-    return [...numbers].sort((a, b) => Number(a) - Number(b));
+    return [...numbers].sort(
+      (a, b) => Number(a) - Number(b)
+    );
   }
 
   function findPlayer(number) {
@@ -1661,14 +1754,19 @@
       : "";
   }
 
+  /*
+    例：1番（さや）・2番・3番
+  */
   function playerLabel(team, number) {
     if (number === "unknown") {
       return "背番号不明";
     }
 
-    const name = team === "home" ? playerName(number) : "";
+    const name = team === "home"
+      ? playerName(number)
+      : "";
 
-    return number + "番" + (name ? "・" + name : "");
+    return number + "番" + (name ? "（" + name + "）" : "");
   }
 
   function getInfo() {
@@ -1718,7 +1816,9 @@
     select.appendChild(makeOption("", placeholder));
 
     options.forEach((item) => {
-      select.appendChild(makeOption(item.value, item.text));
+      select.appendChild(
+        makeOption(item.value, item.text)
+      );
     });
 
     if (
@@ -1925,18 +2025,54 @@
       : event.team;
   }
 
+  function newServeCount() {
+    return {
+      attempts: 0,
+      successes: 0,
+      aces: 0,
+      misses: 0
+    };
+  }
+
+  function addServeCount(count, event, servingTeam) {
+    count.attempts += 1;
+
+    const isMiss =
+      event.action === "miss_serve" &&
+      event.team === servingTeam;
+
+    const isAce =
+      event.action === "serve" &&
+      event.team === servingTeam;
+
+    if (isMiss) {
+      count.misses += 1;
+    } else {
+      count.successes += 1;
+    }
+
+    if (isAce) {
+      count.aces += 1;
+    }
+  }
+
   /*
-    履歴を順番に再計算します。
-    得点・サーブ権・選手・リベロの状態は履歴から求めます。
+    履歴から現在の状態を再計算します。
+
+    サーブ集計は「得点前のサーブ権」とラリー結果から推定します。
+    １つの得点記録を１ラリーとして扱います。
   */
   function getMatchData() {
     let setNumber = 1;
     let homeScore = 0;
     let awayScore = 0;
+
     let homeCourt = null;
     let awayCourt = null;
     let liberoSwap = null;
+
     let serveTeam = null;
+    let homeServer = null;
 
     const timeline = [];
 
@@ -1945,8 +2081,17 @@
       home: 0,
       away: 0,
       finished: false,
-      points: [0]
+      homePoints: [0],
+      awayPoints: [0]
     }];
+
+    const serveStats = {
+      home: newServeCount(),
+      away: newServeCount(),
+      homePlayers: {},
+      unknownTeamRallies: 0,
+      inconsistentRallies: 0
+    };
 
     state.events.forEach((event) => {
       if (event.type === "nextSet") {
@@ -1955,22 +2100,33 @@
         setNumber += 1;
         homeScore = 0;
         awayScore = 0;
+
         homeCourt = null;
         awayCourt = null;
         liberoSwap = null;
+
         serveTeam = null;
+        homeServer = null;
 
         sets.push({
           number: setNumber,
           home: 0,
           away: 0,
           finished: false,
-          points: [0]
+          homePoints: [0],
+          awayPoints: [0]
         });
 
       } else if (event.type === "starters") {
         homeCourt = [...event.players];
         liberoSwap = null;
+
+        if (
+          homeServer &&
+          !homeCourt.includes(homeServer)
+        ) {
+          homeServer = null;
+        }
 
       } else if (event.type === "awayStarters") {
         awayCourt = [...event.players];
@@ -1979,6 +2135,10 @@
         homeCourt = homeCourt.map((number) =>
           number === event.out ? event.in : number
         );
+
+        if (homeServer === event.out) {
+          homeServer = null;
+        }
 
       } else if (event.type === "awaySubstitution" && awayCourt) {
         awayCourt = awayCourt.map((number) =>
@@ -1995,6 +2155,10 @@
           replaced: event.out
         };
 
+        if (homeServer === event.out) {
+          homeServer = null;
+        }
+
       } else if (event.type === "liberoReturn" && homeCourt) {
         homeCourt = homeCourt.map((number) =>
           number === event.out ? event.in : number
@@ -2002,17 +2166,79 @@
 
         liberoSwap = null;
 
+        if (homeServer === event.out) {
+          homeServer = null;
+        }
+
       } else if (event.type === "serveSelection") {
+        if (serveTeam !== event.team) {
+          homeServer = null;
+        }
+
         serveTeam = event.team;
+
+      } else if (event.type === "serverSelection") {
+        if (
+          serveTeam === "home" &&
+          homeCourt &&
+          homeCourt.includes(event.number)
+        ) {
+          homeServer = event.number;
+        }
       }
 
       const scoringTeam = scoringTeamFor(event);
 
       if (scoringTeam) {
+        /*
+          エース・サーブミスの記録チームと
+          直前のサーブ権が一致しない過去の記録は、
+          サーブ集計に入れず「不整合」として数えます。
+        */
+        const isServeAction =
+          event.action === "serve" ||
+          event.action === "miss_serve";
+
+        if (serveTeam !== "home" && serveTeam !== "away") {
+          serveStats.unknownTeamRallies += 1;
+
+        } else if (isServeAction && event.team !== serveTeam) {
+          serveStats.inconsistentRallies += 1;
+
+        } else {
+          addServeCount(
+            serveStats[serveTeam],
+            event,
+            serveTeam
+          );
+
+          if (serveTeam === "home") {
+            const key = homeServer || "unknown";
+
+            if (!serveStats.homePlayers[key]) {
+              serveStats.homePlayers[key] = newServeCount();
+            }
+
+            addServeCount(
+              serveStats.homePlayers[key],
+              event,
+              serveTeam
+            );
+          }
+        }
+
         if (scoringTeam === "home") {
           homeScore += 1;
         } else {
           awayScore += 1;
+        }
+
+        /*
+          サーブ権が別チームに移った場合、
+          自チームのサーバー選択を解除します。
+        */
+        if (serveTeam !== scoringTeam) {
+          homeServer = null;
         }
 
         serveTeam = scoringTeam;
@@ -2021,7 +2247,9 @@
 
         currentSet.home = homeScore;
         currentSet.away = awayScore;
-        currentSet.points.push(homeScore - awayScore);
+
+        currentSet.homePoints.push(homeScore);
+        currentSet.awayPoints.push(awayScore);
       }
 
       timeline.push({
@@ -2040,19 +2268,25 @@
       awayCourt,
       liberoSwap,
       serveTeam,
+      homeServer,
+      serveStats,
       timeline,
       sets
     };
   }
 
   function getCourt(match, team) {
-    return team === "home" ? match.homeCourt : match.awayCourt;
+    return team === "home"
+      ? match.homeCourt
+      : match.awayCourt;
   }
 
   function targetForSet(setNumber) {
     const target = Number(state.targets[setNumber]);
 
-    return Number.isInteger(target) && target >= 1 && target <= 99
+    return Number.isInteger(target) &&
+      target >= 1 &&
+      target <= 99
       ? target
       : 25;
   }
@@ -2096,11 +2330,15 @@
     if (team === "home") {
       const hasLibero = [...starterDraft.home].some((number) => {
         const player = findPlayer(number);
+
         return player && player.position === "リベロ";
       });
 
       if (hasLibero) {
-        alert("リベロは開始メンバー決定後に入れ替えてください。");
+        alert(
+          "リベロは開始メンバー決定後に入れ替えてください。"
+        );
+
         return;
       }
     }
@@ -2132,6 +2370,45 @@
     });
   }
 
+  function selectServer(number) {
+    if (!state.matchActive) return;
+
+    const match = getMatchData();
+
+    if (match.serveTeam !== "home") {
+      alert("自チームにサーブ権がありません。");
+      return;
+    }
+
+    if (
+      !match.homeCourt ||
+      !match.homeCourt.includes(number)
+    ) {
+      alert("コート上の選手を選んでください。");
+      return;
+    }
+
+    if (match.homeServer === number) {
+      return;
+    }
+
+    if (
+      match.homeServer &&
+      !confirm(
+        "サーバーを" +
+        playerLabel("home", number) +
+        "に変更しますか？"
+      )
+    ) {
+      return;
+    }
+
+    addEvent({
+      type: "serverSelection",
+      number
+    });
+  }
+
   function recordAction(action) {
     if (!state.matchActive) return;
 
@@ -2142,14 +2419,68 @@
 
     const match = getMatchData();
 
-    const needsPlayer =
-      action !== "timeout" &&
-      action !== "miss_team";
+    const isTimeout = action === "timeout";
+
+    const isTeamMiss =
+      action === "miss_team" ||
+      action === "miss_meet";
+
+    const isServeAction =
+      action === "serve" ||
+      action === "miss_serve";
+
+    /*
+      得点につながる記録にはサーブ権が必要です。
+      タイムアウトはラリーを消費しません。
+    */
+    if (!isTimeout) {
+      if (!match.serveTeam) {
+        alert("先にサーブ権を選択してください。");
+        $("serveCard").scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+        return;
+      }
+
+      if (
+        match.serveTeam === "home" &&
+        !match.homeServer
+      ) {
+        alert("先に自チームのサーバーを選択してください。");
+        $("serveCard").scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+        return;
+      }
+    }
+
+    if (isServeAction && selectedTeam !== match.serveTeam) {
+      alert(
+        "サービスエース・サーブミスは、" +
+        "サーブ中のチームを選択して記録してください。"
+      );
+
+      return;
+    }
 
     let number = "";
     let position = "";
 
-    if (needsPlayer) {
+    if (isServeAction) {
+      /*
+        自チームは選択したサーバーに記録。
+        相手サーバーは選択・特定しません。
+      */
+      if (selectedTeam === "home") {
+        number = match.homeServer;
+
+        const player = findPlayer(number);
+        position = player ? player.position || "" : "";
+      }
+
+    } else if (!isTimeout && !isTeamMiss) {
       const court = getCourt(match, selectedTeam);
 
       if (!court) {
@@ -2214,6 +2545,23 @@
         "次のセットに進む場合は「次のセットへ」を押してください。"
       );
     }
+
+    /*
+      相手から自チームにサーブ権が移ったら、
+      サーバー選択欄へ案内します。
+    */
+    if (
+      match.serveTeam !== "home" &&
+      updated.serveTeam === "home" &&
+      !updated.homeServer
+    ) {
+      alert("自チームのサーバーを選択してください。");
+
+      $("serveCard").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    }
   }
 
   function getHomeLiberos() {
@@ -2263,7 +2611,13 @@
       return;
     }
 
-    if (addEvent({ type: "liberoEnter", out, in: incoming })) {
+    if (
+      addEvent({
+        type: "liberoEnter",
+        out,
+        in: incoming
+      })
+    ) {
       selectedPlayer = "";
       render();
     }
@@ -2337,7 +2691,10 @@
           incoming === match.liberoSwap.replaced
         )
       ) {
-        alert("先に「元の選手に戻す」でリベロを戻してください。");
+        alert(
+          "先に「元の選手に戻す」でリベロを戻してください。"
+        );
+
         return;
       }
     }
@@ -2345,7 +2702,8 @@
     if (
       !confirm(
         teamName(substitutionTeam) + "の交代です。\n" +
-        out + "番に代わって" + incoming + "番が入りますか？"
+        out + "番に代わって" +
+        incoming + "番が入りますか？"
       )
     ) {
       return;
@@ -2444,6 +2802,10 @@
         event.type === "liberoReturn"
       ) {
         return event.out === number || event.in === number;
+      }
+
+      if (event.type === "serverSelection") {
+        return event.number === number;
       }
 
       return (
@@ -2550,11 +2912,17 @@
       return teamName(event.team) + "のサーブを選択";
     }
 
+    if (event.type === "serverSelection") {
+      return "自チーム サーバー：" + event.number + "番";
+    }
+
     if (
       event.type === "starters" ||
       event.type === "awayStarters"
     ) {
-      const team = event.type === "starters" ? "home" : "away";
+      const team = event.type === "starters"
+        ? "home"
+        : "away";
 
       return (
         teamName(team) +
@@ -2569,7 +2937,9 @@
       event.type === "substitution" ||
       event.type === "awaySubstitution"
     ) {
-      const team = event.type === "substitution" ? "home" : "away";
+      const team = event.type === "substitution"
+        ? "home"
+        : "away";
 
       return (
         teamName(team) +
@@ -2595,13 +2965,23 @@
     if (event.type === "play") {
       let text = teamName(event.team);
 
+      const isTeamAction =
+        event.action === "timeout" ||
+        event.action === "miss_team" ||
+        event.action === "miss_meet";
+
+      const isAwayServe =
+        event.team === "away" &&
+        (
+          event.action === "serve" ||
+          event.action === "miss_serve"
+        ) &&
+        !event.number;
+
       if (event.number) {
         text += " " + event.number + "番";
 
-      } else if (
-        event.action !== "timeout" &&
-        event.action !== "miss_team"
-      ) {
+      } else if (!isTeamAction && !isAwayServe) {
         text += " 背番号不明";
       }
 
@@ -2609,7 +2989,11 @@
         text += "（" + event.position + "）";
       }
 
-      return text + "：" + (actionNames[event.action] || "記録");
+      return (
+        text +
+        "：" +
+        (actionNames[event.action] || "記録")
+      );
     }
 
     return "記録";
@@ -2632,7 +3016,7 @@
     if (court) {
       $(team + "CourtText").textContent = sortNumbers(court)
         .map((number) => playerLabel(team, number))
-        .join(" ・ ");
+        .join("・");
 
       return;
     }
@@ -2651,13 +3035,18 @@
       "選択中：" + starterDraft[team].size + "人 / ６人";
 
     const area = $(team + "StarterButtons");
-
     area.replaceChildren();
 
     sortNumbers(candidates).forEach((number) => {
       const button = document.createElement("button");
-      const player = team === "home" ? findPlayer(number) : null;
-      const isLibero = player && player.position === "リベロ";
+
+      const player = team === "home"
+        ? findPlayer(number)
+        : null;
+
+      const isLibero =
+        player && player.position === "リベロ";
+
       const selected = starterDraft[team].has(number);
 
       button.type = "button";
@@ -2674,7 +3063,10 @@
 
       button.addEventListener("click", () => {
         if (isLibero && !starterDraft[team].has(number)) {
-          alert("リベロは開始メンバー決定後に入れ替えてください。");
+          alert(
+            "リベロは開始メンバー決定後に入れ替えてください。"
+          );
+
           return;
         }
 
@@ -2691,6 +3083,45 @@
         }
 
         renderStarterArea(team, getMatchData());
+      });
+
+      area.appendChild(button);
+    });
+  }
+
+  function renderServer(match) {
+    const box = $("serverBox");
+    const area = $("serverButtons");
+
+    box.hidden = match.serveTeam !== "home";
+    area.replaceChildren();
+
+    if (match.serveTeam !== "home") {
+      return;
+    }
+
+    if (!match.homeCourt) {
+      $("serverStatus").textContent =
+        "先に自チームの開始メンバーを決定してください。";
+
+      return;
+    }
+
+    $("serverStatus").textContent = match.homeServer
+      ? "現在：" + playerLabel("home", match.homeServer)
+      : "サーバーを選択してください。";
+
+    sortNumbers(match.homeCourt).forEach((number) => {
+      const button = document.createElement("button");
+      const selected = match.homeServer === number;
+
+      button.type = "button";
+      button.textContent = playerLabel("home", number);
+      button.classList.toggle("selected", selected);
+      button.setAttribute("aria-pressed", String(selected));
+
+      button.addEventListener("click", () => {
+        selectServer(number);
       });
 
       area.appendChild(button);
@@ -2738,7 +3169,9 @@
     });
 
     $("selectedPlayerText").textContent = selectedPlayer
-      ? "選択中：" + teamName(selectedTeam) + "・" +
+      ? "選択中：" +
+        teamName(selectedTeam) +
+        "・" +
         playerLabel(selectedTeam, selectedPlayer)
       : "選択中：なし";
   }
@@ -2751,8 +3184,15 @@
     const oldOut = outSelect.value;
     const oldIn = inSelect.value;
 
-    setPressed("subHomeButton", substitutionTeam === "home");
-    setPressed("subAwayButton", substitutionTeam === "away");
+    setPressed(
+      "subHomeButton",
+      substitutionTeam === "home"
+    );
+
+    setPressed(
+      "subAwayButton",
+      substitutionTeam === "away"
+    );
 
     const outOptions = court
       ? sortNumbers(court).map((number) => ({
@@ -2885,7 +3325,6 @@
     const body = $("rosterBody");
 
     body.replaceChildren();
-
     $("rosterEmpty").hidden = state.roster.length > 0;
 
     state.roster.forEach((player) => {
@@ -2903,7 +3342,10 @@
       nameInput.placeholder = "任意";
       nameInput.autocomplete = "off";
       nameInput.value = player.name || "";
-      nameInput.setAttribute("aria-label", number + "番の名前");
+      nameInput.setAttribute(
+        "aria-label",
+        number + "番の名前"
+      );
 
       nameInput.addEventListener("change", () => {
         const newName = nameInput.value.trim();
@@ -2981,7 +3423,10 @@
             return;
           }
 
-          if (match.homeCourt && match.homeCourt.includes(number)) {
+          if (
+            match.homeCourt &&
+            match.homeCourt.includes(number)
+          ) {
             alert("コートにいる選手はリベロに設定できません。");
             positionSelect.value = oldPosition;
             return;
@@ -3009,7 +3454,10 @@
 
         if (
           playerAppearsInMatch(number) ||
-          (match.homeCourt && match.homeCourt.includes(number))
+          (
+            match.homeCourt &&
+            match.homeCourt.includes(number)
+          )
         ) {
           alert(
             "この選手は現在の試合に登場しています。\n" +
@@ -3065,13 +3513,17 @@
           ? "ミス"
           : "得点";
 
+      const isTeamAction =
+        event.action === "miss_team" ||
+        event.action === "miss_meet";
+
       const row = {
         team: event.team,
         number: event.number || "",
         position: event.position || "",
         result,
         action: actionNames[event.action] || "記録",
-        isTeamMiss: event.action === "miss_team"
+        isTeamAction
       };
 
       const key = JSON.stringify([
@@ -3079,11 +3531,15 @@
         row.number,
         row.position,
         row.result,
-        row.action
+        row.action,
+        row.isTeamAction
       ]);
 
       if (!counts.has(key)) {
-        counts.set(key, { ...row, count: 0 });
+        counts.set(key, {
+          ...row,
+          count: 0
+        });
       }
 
       counts.get(key).count += 1;
@@ -3091,7 +3547,8 @@
 
     return [...counts.values()].sort(
       (a, b) =>
-        Number(a.number || 999) - Number(b.number || 999)
+        Number(a.number || 999) -
+        Number(b.number || 999)
     );
   }
 
@@ -3102,7 +3559,7 @@
       if (
         event.type !== "play" ||
         event.team !== summaryTeam ||
-        !["spike", "miss_spike", "spike_no_point"].includes(event.action)
+        !["spike", "miss_spike"].includes(event.action)
       ) {
         return;
       }
@@ -3113,44 +3570,40 @@
         counts.set(number, {
           team: event.team,
           number,
-          attempts: 0,
           points: 0,
-          misses: 0,
-          other: 0
+          misses: 0
         });
       }
 
       const row = counts.get(number);
-      row.attempts += 1;
 
       if (event.action === "spike") {
         row.points += 1;
-
-      } else if (event.action === "miss_spike") {
-        row.misses += 1;
-
       } else {
-        row.other += 1;
+        row.misses += 1;
       }
     });
 
     return [...counts.values()].sort(
       (a, b) =>
-        Number(a.number || 999) - Number(b.number || 999)
+        Number(a.number || 999) -
+        Number(b.number || 999)
     );
   }
 
   function summaryNumber(row) {
-    if (row.isTeamMiss) return "チーム";
+    if (row.isTeamAction) return "チーム";
 
-    return row.number ? row.number + "番" : "不明";
+    return row.number
+      ? row.number + "番"
+      : "不明";
   }
 
   function summaryPlayerName(row) {
     if (
       row.team !== "home" ||
       !row.number ||
-      row.isTeamMiss
+      row.isTeamAction
     ) {
       return "－";
     }
@@ -3158,15 +3611,14 @@
     return playerName(row.number) || "－";
   }
 
-  function spikeRate(row) {
-    return row.attempts
-      ? (row.points / row.attempts * 100).toFixed(1) + "%"
+  function serveRate(count) {
+    return count.attempts
+      ? (count.successes / count.attempts * 100).toFixed(1) + "%"
       : "－";
   }
 
   function renderTable(bodyId, rows) {
     const body = $(bodyId);
-
     body.replaceChildren();
 
     rows.forEach((values) => {
@@ -3174,7 +3626,6 @@
 
       values.forEach((value) => {
         const td = document.createElement("td");
-
         td.textContent = String(value);
         tr.appendChild(td);
       });
@@ -3183,34 +3634,99 @@
     });
   }
 
+  function renderServeStats(match) {
+    const stats = match.serveStats;
+
+    renderTable("serveTeamBody", [
+      [
+        "自チーム",
+        stats.home.attempts,
+        stats.home.successes,
+        serveRate(stats.home),
+        stats.home.aces,
+        stats.home.misses
+      ],
+      [
+        "相手チーム",
+        stats.away.attempts,
+        stats.away.successes,
+        serveRate(stats.away),
+        stats.away.aces,
+        stats.away.misses
+      ]
+    ]);
+
+    const keys = Object.keys(stats.homePlayers).sort((a, b) => {
+      if (a === "unknown") return 1;
+      if (b === "unknown") return -1;
+      return Number(a) - Number(b);
+    });
+
+    const playerRows = keys.map((key) => {
+      const count = stats.homePlayers[key];
+
+      return [
+        key === "unknown"
+          ? "サーバー不明"
+          : playerLabel("home", key),
+        count.attempts,
+        count.successes,
+        serveRate(count),
+        count.aces,
+        count.misses
+      ];
+    });
+
+    renderTable("servePlayerBody", playerRows);
+    $("servePlayerEmpty").hidden = playerRows.length > 0;
+
+    $("serveUnknownText").textContent =
+      "集計対象外：" +
+      "サーブ権不明 " + stats.unknownTeamRallies + "ラリー、" +
+      "サーブ記録とサーブ権の不整合 " +
+      stats.inconsistentRallies + "ラリー";
+  }
+
   function renderSummaries() {
     const summary = getSummaryRows();
     const spikes = getSpikeSummaryRows();
 
-    setPressed("summaryHomeButton", summaryTeam === "home");
-    setPressed("summaryAwayButton", summaryTeam === "away");
+    setPressed(
+      "summaryHomeButton",
+      summaryTeam === "home"
+    );
+
+    setPressed(
+      "summaryAwayButton",
+      summaryTeam === "away"
+    );
 
     $("summaryEmpty").hidden = summary.length > 0;
     $("spikeSummaryEmpty").hidden = spikes.length > 0;
 
-    renderTable("summaryBody", summary.map((row) => [
-      summaryNumber(row),
-      summaryPlayerName(row),
-      row.isTeamMiss ? "－" : (row.position || "未登録"),
-      row.result,
-      row.action,
-      row.count + "回"
-    ]));
+    renderTable(
+      "summaryBody",
+      summary.map((row) => [
+        summaryNumber(row),
+        summaryPlayerName(row),
+        row.isTeamAction
+          ? "－"
+          : (row.position || "未登録"),
+        row.result,
+        row.action,
+        row.count + "回"
+      ])
+    );
 
-    renderTable("spikeSummaryBody", spikes.map((row) => [
-      row.number ? row.number + "番" : "不明",
-      summaryPlayerName(row),
-      row.attempts,
-      row.points,
-      row.misses,
-      row.other,
-      spikeRate(row)
-    ]));
+    renderTable(
+      "spikeSummaryBody",
+      spikes.map((row) => [
+        row.number ? row.number + "番" : "不明",
+        summaryPlayerName(row),
+        row.points,
+        row.misses
+      ])
+    );
   }
 
   function svgElement(name, attributes, text) {
@@ -3230,9 +3746,6 @@
     return element;
   }
 
-  /*
-    自チームと相手チーム、それぞれの得点推移を描画します。
-  */
   function renderGraph(match) {
     const select = $("graphSetSelect");
     const oldValue = select.value;
@@ -3263,34 +3776,15 @@
     );
 
     const svg = $("scoreGraph");
-
     svg.replaceChildren();
 
     if (!selectedSet) return;
 
-    /*
-      得点差の推移から、
-      各チームの得点推移を再現します。
-    */
-    const differences = selectedSet.points;
-    const homePoints = [0];
-    const awayPoints = [0];
+    const homePoints = selectedSet.homePoints;
+    const awayPoints = selectedSet.awayPoints;
 
-    let homeScore = 0;
-    let awayScore = 0;
-
-    for (let i = 1; i < differences.length; i++) {
-      const change = differences[i] - differences[i - 1];
-
-      if (change > 0) {
-        homeScore += 1;
-      } else if (change < 0) {
-        awayScore += 1;
-      }
-
-      homePoints.push(homeScore);
-      awayPoints.push(awayScore);
-    }
+    const homeScore = selectedSet.home;
+    const awayScore = selectedSet.away;
 
     svg.setAttribute(
       "aria-label",
@@ -3306,19 +3800,22 @@
 
     const maxScore = Math.max(
       5,
-      Math.ceil(Math.max(homeScore, awayScore) / 5) * 5
+      Math.ceil(
+        Math.max(homeScore, awayScore) / 5
+      ) * 5
     );
 
-    const numberOfPoints = differences.length - 1;
+    const numberOfPoints = homePoints.length - 1;
 
     const xFor = (index) =>
       left +
-      (right - left) * index / Math.max(1, numberOfPoints);
+      (right - left) * index /
+      Math.max(1, numberOfPoints);
 
     const yFor = (value) =>
-      bottom - (value / maxScore) * (bottom - top);
+      bottom -
+      (value / maxScore) * (bottom - top);
 
-    // 凡例：自チーム
     svg.appendChild(svgElement("line", {
       x1: 50,
       y1: 18,
@@ -3335,7 +3832,6 @@
       "font-size": 13
     }, "自チーム"));
 
-    // 凡例：相手チーム
     svg.appendChild(svgElement("line", {
       x1: 190,
       y1: 18,
@@ -3353,7 +3849,6 @@
       "font-size": 13
     }, "相手チーム"));
 
-    // 横方向の目盛り
     for (let i = 0; i <= 5; i++) {
       const value = maxScore * i / 5;
       const y = yFor(value);
@@ -3376,7 +3871,6 @@
       }, String(value)));
     }
 
-    // 縦軸
     svg.appendChild(svgElement("line", {
       x1: left,
       y1: top,
@@ -3401,7 +3895,6 @@
       "text-anchor": "end"
     }, "得点 " + numberOfPoints));
 
-    // 得点がまだない場合
     if (numberOfPoints === 0) {
       svg.appendChild(svgElement("circle", {
         cx: left,
@@ -3421,14 +3914,17 @@
     }
 
     const homeCoordinates = homePoints
-      .map((value, index) => xFor(index) + "," + yFor(value))
+      .map((value, index) =>
+        xFor(index) + "," + yFor(value)
+      )
       .join(" ");
 
     const awayCoordinates = awayPoints
-      .map((value, index) => xFor(index) + "," + yFor(value))
+      .map((value, index) =>
+        xFor(index) + "," + yFor(value)
+      )
       .join(" ");
 
-    // 自チーム：実線
     svg.appendChild(svgElement("polyline", {
       points: homeCoordinates,
       fill: "none",
@@ -3438,7 +3934,6 @@
       "stroke-linecap": "round"
     }));
 
-    // 相手チーム：破線
     svg.appendChild(svgElement("polyline", {
       points: awayCoordinates,
       fill: "none",
@@ -3454,21 +3949,24 @@
     const match = getMatchData();
 
     if (state.matchActive) {
-      renderTable("setScoreBody", match.sets.map((set) => [
-        "第" + set.number + "セット",
-        set.home,
-        set.away,
-        set.finished ? "終了" : "進行中"
-      ]));
+      renderTable(
+        "setScoreBody",
+        match.sets.map((set) => [
+          "第" + set.number + "セット",
+          set.home,
+          set.away,
+          set.finished ? "終了" : "進行中"
+        ])
+      );
     } else {
       renderTable("setScoreBody", []);
     }
 
+    renderServeStats(match);
     renderSummaries();
     renderGraph(match);
 
     const history = $("history");
-
     history.replaceChildren();
 
     $("historyEmpty").hidden = match.timeline.length > 0;
@@ -3505,9 +4003,20 @@
     $("homeScore").textContent = match.homeScore;
     $("awayScore").textContent = match.awayScore;
 
-    $("serveStatus").textContent = match.serveTeam
-      ? "サーブ権：" + teamName(match.serveTeam)
-      : "サーブ権：未選択";
+    if (match.serveTeam === "home") {
+      $("serveStatus").textContent = match.homeServer
+        ? "サーバー：" +
+          playerLabel("home", match.homeServer)
+        : "自チームのサーバーを選択してください。";
+
+    } else if (match.serveTeam === "away") {
+      $("serveStatus").textContent =
+        "相手チームのサーブ";
+
+    } else {
+      $("serveStatus").textContent =
+        "サーブ権を選択してください。";
+    }
 
     $("homeSchoolText").classList.toggle(
       "serving",
@@ -3519,7 +4028,8 @@
       match.serveTeam === "away"
     );
 
-    $("targetPoints").value = targetForSet(match.setNumber);
+    $("targetPoints").value =
+      targetForSet(match.setNumber);
 
     $("recordMatchInfo").textContent = state.matchActive
       ? "会場：" + (info.venue || "未登録") +
@@ -3529,11 +4039,20 @@
 
     setPressed("homeButton", selectedTeam === "home");
     setPressed("awayButton", selectedTeam === "away");
-    setPressed("serveHomeButton", match.serveTeam === "home");
-    setPressed("serveAwayButton", match.serveTeam === "away");
+
+    setPressed(
+      "serveHomeButton",
+      match.serveTeam === "home"
+    );
+
+    setPressed(
+      "serveAwayButton",
+      match.serveTeam === "away"
+    );
 
     renderStarterArea("home", match);
     renderStarterArea("away", match);
+    renderServer(match);
     renderPlayPlayers(match);
     renderSubstitution(match);
     renderLibero(match);
@@ -3544,7 +4063,6 @@
     const recentList = $("recentEvents");
 
     recentList.replaceChildren();
-
     $("recentEmpty").hidden = recent.length > 0;
 
     recent.forEach((item) => {
@@ -3629,7 +4147,10 @@
       ]);
     });
 
-    downloadCsv("バレーボール試合記録.csv", rows);
+    downloadCsv(
+      "バレーボール試合記録.csv",
+      rows
+    );
   }
 
   function downloadSummary() {
@@ -3656,7 +4177,9 @@
       rows.push([
         ...infoColumns(),
         teamName(row.team),
-        row.isTeamMiss ? "チーム" : (row.number || "不明"),
+        row.isTeamAction
+          ? "チーム"
+          : (row.number || "不明"),
         row.position,
         row.result,
         row.action,
@@ -3664,7 +4187,10 @@
       ]);
     });
 
-    downloadCsv("バレーボール選手別集計.csv", rows);
+    downloadCsv(
+      "バレーボール選手別集計.csv",
+      rows
+    );
   }
 
   function downloadSpikeSummary() {
@@ -3681,11 +4207,8 @@
       "相手高校名",
       "チーム",
       "背番号",
-      "打数",
       "得点",
-      "ミス",
-      "その他",
-      "決定率"
+      "ミス"
     ]];
 
     summary.forEach((row) => {
@@ -3693,15 +4216,111 @@
         ...infoColumns(),
         teamName(row.team),
         row.number || "不明",
-        row.attempts,
         row.points,
-        row.misses,
-        row.other,
-        spikeRate(row)
+        row.misses
       ]);
     });
 
-    downloadCsv("バレーボールスパイク集計.csv", rows);
+    downloadCsv(
+      "バレーボールスパイク集計.csv",
+      rows
+    );
+  }
+
+  function downloadServeStats() {
+    const match = getMatchData();
+    const stats = match.serveStats;
+
+    if (
+      stats.home.attempts === 0 &&
+      stats.away.attempts === 0 &&
+      stats.unknownTeamRallies === 0 &&
+      stats.inconsistentRallies === 0
+    ) {
+      alert("サーブ集計に使える記録がありません。");
+      return;
+    }
+
+    const rows = [[
+      "会場",
+      "自分の学校名",
+      "相手高校名",
+      "集計区分",
+      "チーム",
+      "背番号",
+      "本数",
+      "成功",
+      "成功率",
+      "エース",
+      "ミス"
+    ]];
+
+    ["home", "away"].forEach((team) => {
+      const count = stats[team];
+
+      rows.push([
+        ...infoColumns(),
+        "チーム別",
+        teamName(team),
+        "",
+        count.attempts,
+        count.successes,
+        serveRate(count),
+        count.aces,
+        count.misses
+      ]);
+    });
+
+    const keys = Object.keys(stats.homePlayers).sort((a, b) => {
+      if (a === "unknown") return 1;
+      if (b === "unknown") return -1;
+      return Number(a) - Number(b);
+    });
+
+    keys.forEach((key) => {
+      const count = stats.homePlayers[key];
+
+      rows.push([
+        ...infoColumns(),
+        "選手別",
+        "自チーム",
+        key === "unknown" ? "不明" : key,
+        count.attempts,
+        count.successes,
+        serveRate(count),
+        count.aces,
+        count.misses
+      ]);
+    });
+
+    rows.push([
+      ...infoColumns(),
+      "集計対象外",
+      "サーブ権不明",
+      "",
+      stats.unknownTeamRallies,
+      "",
+      "",
+      "",
+      ""
+    ]);
+
+    rows.push([
+      ...infoColumns(),
+      "集計対象外",
+      "サーブ権と記録の不整合",
+      "",
+      stats.inconsistentRallies,
+      "",
+      "",
+      "",
+      ""
+    ]);
+
+    downloadCsv(
+      "バレーボールサーブ集計.csv",
+      rows
+    );
   }
 
   function downloadMemo() {
@@ -3724,10 +4343,21 @@
       return;
     }
 
-    downloadCsv("バレーボール試合メモ.csv", [
-      ["会場", "自分の学校名", "相手高校名", "メモ"],
-      [...infoColumns(), state.memo]
-    ]);
+    downloadCsv(
+      "バレーボール試合メモ.csv",
+      [
+        [
+          "会場",
+          "自分の学校名",
+          "相手高校名",
+          "メモ"
+        ],
+        [
+          ...infoColumns(),
+          state.memo
+        ]
+      ]
+    );
   }
 
   // 画面切り替え
@@ -3738,10 +4368,25 @@
   });
 
   // 試合管理
-  $("createMatchButton").addEventListener("click", createMatch);
-  $("openNewMatchButton").addEventListener("click", openNewMatch);
-  $("discardButton").addEventListener("click", discardMatch);
-  $("saveMatchInfoButton").addEventListener("click", saveMatchInfo);
+  $("createMatchButton").addEventListener(
+    "click",
+    createMatch
+  );
+
+  $("openNewMatchButton").addEventListener(
+    "click",
+    openNewMatch
+  );
+
+  $("discardButton").addEventListener(
+    "click",
+    discardMatch
+  );
+
+  $("saveMatchInfoButton").addEventListener(
+    "click",
+    saveMatchInfo
+  );
 
   $("cancelSetupButton").addEventListener("click", () => {
     if (!state.matchActive) return;
@@ -3786,10 +4431,22 @@
     });
   });
 
-  // リベロと交代
-  $("liberoEnterButton").addEventListener("click", enterLibero);
-  $("liberoReturnButton").addEventListener("click", returnLibero);
-  $("substitutionButton").addEventListener("click", recordSubstitution);
+  // リベロ
+  $("liberoEnterButton").addEventListener(
+    "click",
+    enterLibero
+  );
+
+  $("liberoReturnButton").addEventListener(
+    "click",
+    returnLibero
+  );
+
+  // 選手交代
+  $("substitutionButton").addEventListener(
+    "click",
+    recordSubstitution
+  );
 
   $("subHomeButton").addEventListener("click", () => {
     substitutionTeam = "home";
@@ -3808,10 +4465,25 @@
   });
 
   // セット
-  $("saveTargetButton").addEventListener("click", saveTarget);
-  $("nextSetButton").addEventListener("click", nextSet);
-  $("undoButton").addEventListener("click", undoLastEvent);
-  $("undoScoreButton").addEventListener("click", undoLastEvent);
+  $("saveTargetButton").addEventListener(
+    "click",
+    saveTarget
+  );
+
+  $("nextSetButton").addEventListener(
+    "click",
+    nextSet
+  );
+
+  $("undoButton").addEventListener(
+    "click",
+    undoLastEvent
+  );
+
+  $("undoScoreButton").addEventListener(
+    "click",
+    undoLastEvent
+  );
 
   // 集計
   $("summaryHomeButton").addEventListener("click", () => {
@@ -3829,7 +4501,10 @@
   });
 
   // 選手登録
-  $("addPlayerButton").addEventListener("click", addPlayer);
+  $("addPlayerButton").addEventListener(
+    "click",
+    addPlayer
+  );
 
   $("clearPlayerNamesButton").addEventListener(
     "click",
@@ -3837,13 +4512,36 @@
   );
 
   // メモ
-  $("saveMemoButton").addEventListener("click", saveMemo);
-  $("memoCsvButton").addEventListener("click", downloadMemo);
+  $("saveMemoButton").addEventListener(
+    "click",
+    saveMemo
+  );
+
+  $("memoCsvButton").addEventListener(
+    "click",
+    downloadMemo
+  );
 
   // CSV
-  $("historyCsvButton").addEventListener("click", downloadHistory);
-  $("summaryCsvButton").addEventListener("click", downloadSummary);
-  $("spikeCsvButton").addEventListener("click", downloadSpikeSummary);
+  $("historyCsvButton").addEventListener(
+    "click",
+    downloadHistory
+  );
+
+  $("summaryCsvButton").addEventListener(
+    "click",
+    downloadSummary
+  );
+
+  $("spikeCsvButton").addEventListener(
+    "click",
+    downloadSpikeSummary
+  );
+
+  $("serveCsvButton").addEventListener(
+    "click",
+    downloadServeStats
+  );
 
   loadState();
   render();
